@@ -276,9 +276,32 @@ h1 .subtitle { font-size: 19px; font-weight: 700; stroke: none; letter-spacing: 
 }
 .pulse { transform-origin: 50px 25px; transform: scaleY(var(--amplitude)); stroke-width: 3.1; }
 .underline { stroke-width: 4; }
-.pad.now .diodes { stroke: white; stroke-width: 2.5; stroke-dasharray: none; }
-.pad.now .hex, .pad:active .hex { filter: drop-shadow(0 0 .36cqw white) drop-shadow(0 0 .32cqw var(--light)); }
-.pad.on.now .hit { opacity: 1; }
+/* Keep the static glow filters in separate layers. Advancing the playhead
+   or turning a knob should not repaint the surrounding instrument. */
+.knob, .voice, #scope, #ruler, .pad .hex { will-change: transform; }
+
+/* Draw the playback marker above the etching without rebuilding any of
+   the SVG glow filters. Only voices that actually fired get a bright pulse. */
+.pad.now::after {
+  content: "";
+  position: absolute;
+  width: 94%;
+  height: 92%;
+  background: white;
+  opacity: .42;
+  clip-path: polygon(evenodd, 50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%, 50% 0,
+      50% 4%, 4% 27%, 4% 73%, 50% 96%, 96% 73%, 96% 27%, 50% 4%);
+}
+.pad.now.strike::after { opacity: 1; }
+.pad.strike::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  background: radial-gradient(closest-side, #fff7, var(--light) 40%, transparent);
+  opacity: .5;
+  pointer-events: none;
+}
+.pad:active .hex { filter: drop-shadow(0 0 .36cqw white) drop-shadow(0 0 .32cqw var(--light)); }
 .pad:active .etched { stroke-width: 2; }
 
 /* Controls and light plots */
@@ -531,6 +554,7 @@ dialog form:last-child button { background: #192126; color: white; border-radius
   
   
   
+  
 </head>
 <body>
   <main class="machine" aria-label="Hexonxonx drum machine">
@@ -684,6 +708,50 @@ function rotateLeft(row) {
 
 const rhythm = { presets, loadPattern, stepSeconds, toggleStep, rotateRight, rotateLeft, shiftVoice };
 if (typeof module !== "undefined") module.exports = rhythm;
+</script>
+<script>
+"use strict";
+
+// Transport times are in AudioContext seconds. The performance clock uses ms.
+const AudioTiming = (() => {
+  const { stepSeconds } = typeof module !== "undefined" ? require("./rhythm.js") : rhythm;
+  const latency = n => Number.isFinite(n) && n >= 0 ? n : 0;
+
+  function outputTime(ctx, nowMs = performance.now()) {
+    // Map the most recent device sample to the current frame. The timestamp
+    // already includes buffering, so do not subtract outputLatency again.
+    if (ctx.state === "running" && typeof ctx.getOutputTimestamp === "function") {
+      try {
+        const stamp = ctx.getOutputTimestamp();
+        const age = nowMs - stamp.performanceTime;
+        if (Number.isFinite(stamp.contextTime) && stamp.contextTime >= 0 &&
+            stamp.performanceTime > 0 && age >= -1000 && age <= 250) {
+          return Math.max(0, Math.min(ctx.currentTime, stamp.contextTime + age / 1000));
+        }
+      } catch {
+        // Some browsers briefly lose their output timestamp on device changes.
+      }
+    }
+    return Math.max(0, ctx.currentTime - latency(ctx.baseLatency) - latency(ctx.outputLatency));
+  }
+
+  // A long pause in the scheduler must not dump a backlog of drums on the
+  // same sample. Skip expired subdivisions without moving the underlying grid.
+  function recover(time, step, now, bpm, swing) {
+    const bar = 240 / bpm;
+    const missedBars = Math.floor((now - time) / bar);
+    if (missedBars > 0) time += missedBars * bar;
+    // Keep a slightly late note, but leave the following notes on the grid.
+    while (time < now - .012) {
+      time += stepSeconds(step, bpm, swing);
+      step = (step + 1) % 16;
+    }
+    return { time, step };
+  }
+
+  return { outputTime, recover };
+})();
+if (typeof module !== "undefined") module.exports = AudioTiming;
 </script>
 <script>
 // Every hit creates short-lived voices. All four drums share the same output chain.
@@ -1443,11 +1511,10 @@ banks.forEach(btn => btn.onclick = () => {
 });
 setBank("sound");
 
-// The audio clock queues hits ahead of playback. Paint the corresponding
-// visual pulse only when its scheduled time actually arrives.
+// Queue notes on the rendering clock. The lights run on the device clock.
 let context, kit, timer, animation, nextTime, nextStep;
 let playing = false, starting = false, generation = 0;
-let queue = [];
+let queue = [], displayedTime = 0;
 function syncSound() {
   if (!kit) return;
   kit.setDrive(sound.drive);
@@ -1455,7 +1522,7 @@ function syncSound() {
   kit.setSound(settings());
 }
 async function wakeAudio() {
-  context ??= new AudioContext();
+  context ??= new AudioContext({ latencyHint: "interactive" });
   if (context.state !== "running") await context.resume();
   if (!kit) {
     kit = new HexonxonxKit(context);
@@ -1464,26 +1531,35 @@ async function wakeAudio() {
 }
 function schedule() {
   const now = context.currentTime;
-  if (nextTime < now - 0.1) nextTime = now + 0.01;
+  if (nextTime < now) {
+    ({ time: nextTime, step: nextStep } =
+      AudioTiming.recover(nextTime, nextStep, now, pattern.bpm, pattern.swing));
+  }
   while (nextTime < now + 0.09) {
+    const time = Math.max(nextTime, context.currentTime + .004);
     const levels = pattern.rows.map((row, i) => {
       if (!row[nextStep] || silenced(i)) return 0;
       const velocity = pattern.velocities[i][nextStep] / 127;
-      kit.hit(i, nextTime, velocity);
+      kit.hit(i, time, velocity);
       return velocity * sound.gain[i] / 100;
     });
     const duration = stepSeconds(nextStep, pattern.bpm, pattern.swing);
-    queue.push({ step: nextStep, time: nextTime, duration, levels });
+    queue.push({ step: nextStep, time, duration, levels });
+    // requestAnimationFrame can pause for minutes in a background tab.
+    if (queue.length > 64) queue.shift();
     nextTime += duration;
     nextStep = (nextStep + 1) % 16;
   }
 }
 function animate() {
-  const now = context.currentTime;
+  // A changing output route may add buffering. Hold the current frame
+  // instead of replaying old lights while the new output catches up.
+  const now = Math.max(displayedTime, AudioTiming.outputTime(context));
+  displayedTime = now;
   while (queue.length > 1 && queue[1].time <= now) queue.shift();
   if (queue.length && now >= queue[0].time) {
     const { time, step, duration, levels } = queue[0];
-    highlight(step);
+    highlight(step, levels);
     const phase = Math.min(1, (now - time) / duration);
     LiquidLight.draw((step + phase) / 16, levels.map(v => v * (1 - phase)));
   }
@@ -1495,6 +1571,7 @@ function stopTransport() {
   clearInterval(timer);
   cancelAnimationFrame(animation);
   queue = [];
+  displayedTime = 0;
   kit?.dispose();
   kit = null;
   highlight(-1);
@@ -1511,7 +1588,7 @@ async function startTransport() {
     starting = false;
     playing = true;
     nextStep = 0;
-    nextTime = context.currentTime + 0.04;
+    nextTime = context.currentTime + 0.012;
     schedule();
     timer = setInterval(schedule, 25);
     animate();
@@ -1615,9 +1692,15 @@ function bindPad(pad, track, step) {
     lanes[(track + delta[0] + 4) % 4].pads[(step + delta[1] + 16) % 16].focus();
   };
 }
+// Knob drags also call refresh(). Leave the static SVG and accessibility
+// attributes alone unless the pad's state has actually changed.
+const renderedPads = new WeakMap();
 function drawPad(pad, track, step) {
   const hit = pattern.rows[track][step];
   const velocity = pattern.velocities[track][step];
+  const state = hit ? velocity : 0;
+  if (renderedPads.get(pad) === state) return;
+  renderedPads.set(pad, state);
   const strength = velocity / 127;
   pad.classList.toggle("on", hit);
   pad.setAttribute("aria-pressed", hit);
@@ -1678,11 +1761,19 @@ const lanes = voices.map((name, track) => {
     solo[track] = !solo[track];
     if (solo[track]) muted[track] = false;
   });
-  lane.querySelector(".trigger").onclick = async () => {
+  const trigger = lane.querySelector(".trigger");
+  async function audition() {
     try {
       await wakeAudio();
       kit.hit(track, context.currentTime);
     } catch { message("Unable to audition audio."); }
+  }
+  trigger.onpointerdown = event => {
+    if (event.button === 0) audition();
+  };
+  trigger.onclick = event => {
+    // Keyboard and assistive activations have no preceding pointer press.
+    if (!event.detail) audition();
   };
   const fingerprint = pulsePath(track, 14);
   const pads = makeSteps(lane, step => {
@@ -1722,11 +1813,20 @@ function refresh() {
   });
 }
 let lastStep;
-function highlight(step) {
+function highlight(step, levels) {
   if (step === lastStep) return;
+  if (lastStep >= 0) {
+    for (const { pads } of lanes) pads[lastStep].classList.remove("now", "strike");
+  }
+  if (step >= 0) {
+    lanes.forEach(({ pads }, i) => {
+      pads[step].classList.add("now");
+      if (levels[i] > 0) pads[step].classList.add("strike");
+    });
+  }
+  ruler[Math.max(0, lastStep ?? 0)].classList.remove("now");
+  ruler[Math.max(0, step)].classList.add("now");
   lastStep = step;
-  ruler.forEach((label, i) => label.classList.toggle("now", Math.max(0, step) === i));
-  lanes.forEach(({ pads }) => pads.forEach((pad, i) => pad.classList.toggle("now", step === i)));
 }
 document.addEventListener("keydown", event => {
   if ($("dialog").open || event.repeat || event.altKey || event.metaKey || event.ctrlKey) return;
