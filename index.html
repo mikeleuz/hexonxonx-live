@@ -9,14 +9,14 @@
   <style>
 :root {
   color-scheme:dark;
-  --orange:#ff6a2c;
-  --ivory:#f2ebd9;
+  --orange:#ff521b;
+  --ivory:#faf7ee;
   --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
   --inset:clamp(28px,3.5vw,46px);
-  --grain:none; --rubber:none; --ink:none;
-  --seam:inset 0 1px #ffffff27,0 -1px #090908;
-  --key:inset 0 1px 1px #ffffff54, inset 0 -2px 2px #0006,0 2px #141310,
-        0 1px 0 2px #090909,0 3px 1px 2px #ffffff2e,0 5px 6px #0008;
+  --seam:inset 0 1px #ffffff29,0 -1px #0b0c0ecc;
+  --key:inset 0 1px .6px #ffffff47,inset 1px 0 .7px #fff2,inset -1px -1px .7px #0006,
+        0 2px #141519,0 0 0 1.5px #08090a,0 2px 1px 1.5px #ffffff36,1px 4px 5px #0008;
+  --machined:linear-gradient(113deg,#aeb2b4,#eceded 23%,#cdd0d1 33%,#a8acaf 64%,#d8dad9 84%,#afb0af);
   font-family:"Helvetica Neue",Arial,sans-serif;
   background:#101010;
 }
@@ -24,8 +24,7 @@
 body {
   margin:0; min-height:100vh;min-height:100svh;display:grid;place-items:center;
   grid-template-columns:minmax(0,1fr); padding:clamp(20px,3.4vh,52px) 3vw max(44px,5vh);
-  background:radial-gradient(ellipse at 45% 29%,#0000 20%,#0007 93%),
-    var(--grain) 0 0/290px 290px,radial-gradient(ellipse at 30% 0,#353633,#191a1a 74%);
+  background:radial-gradient(ellipse at 32% 8%,#222427 0%,#141518 51%,#090a0c 96%);
 }
 button,select,input {font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 input {min-width:0}
@@ -36,97 +35,101 @@ button:disabled {cursor:default;color:#aaa69c}
 .defs {position:absolute;width:0;height:0}
 .icon,.voice svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
 
-/* Powder-coated chassis. The damage lies between the paint and the controls. */
+/* Two pieces of metal under one broad light. The brushed finish and
+   impacts are behind all lettering, displays and moving parts. */
 .machine {
   color:var(--ivory);width:min(100%,1216px);position:relative;isolation:isolate;
-  border-radius:10px;border:2px solid #0b0b09;
-  background:linear-gradient(115deg,#fff1 0%,#0001 53%,#0003),var(--grain) 0 0/305px 305px,
-    linear-gradient(#353532,#282827 52%,#30302e);
-  box-shadow:inset 0 2px 1px #fbf2dd70,inset 1px -3px 2px #050504b0,
-    inset 0 0 0 5px #242422, inset 0 0 18px 4px #0009,
-    0 2px 1px #827c6f,0 6px #2a2824,0 10px #111110,0 11px #030303,
-    0 16px 14px #000b,0 32px 52px #000a;
+  border-radius:7px;border:2px solid #0c0e10;
+  background:linear-gradient(168deg,#fff1,transparent 38%,#0002 78%,#fff1),
+    linear-gradient(103deg,#33383d,#484e54 13%,#323639 25%,#24282b 43%,#373b40 65%,#292d31 85%,#3b4043);
+  box-shadow:inset 0 -1px #d6dbe299,inset 2px 0 1px #bcc0c266,inset -2px 0 2px #070808bd,
+    inset 0 -3px 1px #15191d,inset 0 -4px 1px #fff3,
+    0 1px #94999b,0 4px #191b1e,0 6px #09090a,0 10px #1a1c1d,
+    0 12px #040406,2px 17px 15px #000c,10px 35px 70px #000b;
 }
 #finish,.fasteners {position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:-1}
 .fasteners {display:grid;grid-template-columns:1fr auto;align-content:space-between;padding:12px}
 .fasteners i {
   width:15px;height:15px;border-radius:50%;
-  background:radial-gradient(circle at 32% 24%,#fff5,transparent 43%),
-    conic-gradient(#807966,#b2aa99,#6d685e,#494338,#928672,#a19685,#807966);
-  border:1px solid #181612;
-  box-shadow:inset 0 1px 1px #fff6,inset 0 -2px 2px #0009,0 0 0 2px #090908,
-    0 1px 1px 3px #d2bea459,0 1px 0 5px #16141055,0 2px 7px 4px #0008;
+  background:conic-gradient(from 32deg,#a2a4a4,#575959 16%,#e9e9e6 39%,#727577 59%,#efeee9 81%,#a2a4a4);
+  border:1px solid #171a1c;
+  box-shadow:inset 0 1px 1px #fffb,inset 0 -1px 1px #0008,0 0 0 1.4px #090a0c,
+    0 1px 1px 2px #fbf9ef70,0 -1px 1px 2px #08090a80;
 }
 .fasteners i:before {
-  content:"";display:block;width:70%;height:70%;margin:15%;transform:rotate(20deg);
-  background:#110f0c;clip-path:polygon(36% 0,64% 0,64% 36%,100% 36%,100% 64%,64% 64%,64% 100%,36% 100%,36% 64%,0 64%,0 36%,36% 36%);
+  content:"";display:block;width:63%;height:63%;margin:18.5%;transform:rotate(20deg);
+  background:linear-gradient(#030405 52%,#505558);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
 }
-.fasteners i:nth-child(2):before {transform:rotate(59deg)}
-.fasteners i:nth-child(3):before {transform:rotate(76deg)}
+.fasteners i:nth-child(2):before {transform:rotate(53deg)}
+.fasteners i:nth-child(3):before {transform:rotate(69deg)}
 .fasteners i:last-child:before {transform:rotate(-6deg)}
-.ink .mark,.ink h1,.stripes {-webkit-mask-image:var(--ink);mask-image:var(--ink);mask-size:310px}
+
 header,.files,.brand,.choose,.transport,.number,#knobs,footer,.tools,.hints,.hints span,.voice {display:flex;align-items:center}
 header,footer {justify-content:space-between}
 header,.console {padding-inline:var(--inset)}
-header {gap:clamp(25px,4vw,65px);padding-block:clamp(20px,3vh,31px)}
-.brand {flex:none;gap:4.2%;width:clamp(290px,32.4vw,398px);color:#f0ebdc}
-.mark {width:20%;height:auto;aspect-ratio:1.25;fill:var(--orange)}
+header {position:relative;gap:clamp(25px,4vw,65px);padding-block:clamp(20px,3vh,31px);color:#141719}
+header:before {
+  content:"";position:absolute;inset:0;z-index:-2;border-radius:5px 5px 1px 1px;
+  background:linear-gradient(178deg,#ffffff32,transparent 56%,#0001),var(--machined);
+  box-shadow:inset 1px 2px 1px #ffffffcf,inset -2px -1px 1px #393c3e8c,inset 0 -3px #ffffff70,
+    0 1px 0 #060809,0 2px 1px #c6caca69,0 5px 7px #080a0b6b;
+}
+.brand {flex:none;gap:4.2%;width:clamp(290px,32.4vw,398px)}
+.mark {width:20%;height:auto;aspect-ratio:1.25;fill:#ec4610}
 .print {width:75.8%}
 h1 {margin:0}
 h1 span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 h1 svg {width:100%;display:block;fill:currentColor}
 .sub {display:block;font-weight:800;font-size:clamp(10px,1.11vw,13.6px);letter-spacing:.228em;line-height:1.15;
   margin-top:6px;white-space:nowrap;text-transform:uppercase}
-.vents {
-  flex:1;max-width:224px;height:34px;
-  background:radial-gradient(ellipse 3.5px 3px at 5px 4px,#050504 65%,#100f0e 84%,transparent 100%) 0 0/11px 9px;
-  filter:drop-shadow(0 1px .3px #ffffff40);
-}
+.etching {flex:1 1 0;min-width:0;height:clamp(42px,5.3vw,64px);max-width:264px;pointer-events:none}
 .files {gap:20px}
 .choose {gap:14px}
 .tag,.screen-head,.knob-value,#ruler,kbd,.hints,.rotate,select {font:700 .8rem var(--mono);letter-spacing:.07em;text-transform:uppercase}
-.tag {color:#e5decd;text-shadow:0 1px 2px #000}
+.tag {color:#f2f2ed;text-shadow:0 1px 2px #000}
+.choose .tag {color:#232629;text-shadow:0 1px #ffffff66}
 .select {position:relative}
 .choose,.select,select {min-width:0}
 .select .icon {position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--orange)}
 select,#export,dialog button {height:45px;border-radius:4px}
-select {appearance:none;color:#ff9858;text-shadow:0 0 7px #ff712878;padding:0 36px 0 14px;width:176px;
+select {appearance:none;color:#f9f5eb;padding:0 36px 0 14px;width:176px;
   font-size:.94rem;letter-spacing:.04em;
-  background:linear-gradient(160deg,#ffffff0d,transparent 55%),#100f0c;
-  box-shadow:inset 0 2px 6px #000,0 1px 1px #ffffff42,0 -1px 1px #000b;border:3px solid #11100e}
+  background:#141719;
+  box-shadow:inset 1px 2px 5px #0009,0 1px 1px #fffe,0 -1px 1px #000b;border:3px solid #15181a}
 option {color:#fff6de;background:#161615}
 #export,dialog button,.tools button,.play,.trigger {font-size:.9rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 #export,dialog button {
-  padding:0 16px;color:#201f1b;white-space:nowrap;
-  background:linear-gradient(#fff6,transparent 65%),var(--rubber) 20% 16%/300px,#d2c7ac;
-  box-shadow:var(--key)
+  padding:0 16px;color:#f6f6f4;white-space:nowrap;
+  background:linear-gradient(168deg,#343739,#232628 68%);box-shadow:var(--key);border-radius:3px
 }
-#export svg {stroke-width:2.4}
+#export svg {stroke-width:2.4;color:#ff7946}
 
 /* Transport, phosphor displays and machined encoders */
-.transport {gap:clamp(16px,2.4vw,35px);padding:clamp(17px,2.65vh,28px) 0;box-shadow:var(--seam)}
+.transport {gap:clamp(16px,2.4vw,35px);padding:clamp(17px,2.65vh,28px) 0}
 .play {
-  width:clamp(75px,8.1vw,102px);height:clamp(73px,10.5vh,92px);border-radius:6px;
-  flex:none;flex-direction:column;gap:4px;color:#21170f;font-weight:900;letter-spacing:.09em;
-  background:linear-gradient(120deg,#ffe8a333,transparent 52%,#8119002e),var(--rubber) 52% 83%/320px,#ff681e;
-  box-shadow:inset 1px 2px 1px #ffcb88, inset -1px -2px 2px #b43416,
-    0 4px 0 #963718,0 1px 0 5px #090807,0 3px 2px 5px #ffffff4a,0 8px 10px 4px #0009;
+  position:relative;isolation:isolate;
+  width:clamp(75px,8.1vw,102px);height:clamp(73px,10.5vh,92px);border-radius:5px;
+  flex:none;flex-direction:column;gap:4px;color:#1d160f;font-weight:900;letter-spacing:.09em;
+  background:linear-gradient(165deg,#ff9967 0%,#ff692c 17%,#f85616 87%,#f35922);
+  box-shadow:inset 1px 2px 1px #ffbf93,inset -1px -2px 2px #a62a0c,
+    0 4px 0 #912b0d,0 1px 0 4px #090807,0 3px 1px 4px #ffffff54,2px 9px 10px 2px #0009;
 }
-.play svg {width:34px;height:34px;fill:currentColor;filter:drop-shadow(0 1px #ffb981)}
-.play[aria-label=Stop] {background-color:#ffac65;box-shadow:inset 1px 2px 4px #ffd89a,0 0 0 4px #0b0b08,0 0 28px #ff652683}
+.play:before {content:"";position:absolute;inset:0;z-index:-1;background:var(--polish,none) center/100% 100%;border-radius:inherit}
+.play svg {width:34px;height:34px;fill:currentColor}
+.play[aria-label=Stop] {background:#ff935c;box-shadow:inset 1px 2px 4px #ffb991,0 0 0 4px #0b0b08,0 0 14px #ff652649}
 .tempo {flex:none}
 .tempo .tag {display:block;margin-bottom:9px}
 .tempo .tag span {color:#d0c7b6}
 .number {gap:8px}
 #bpm {
   font:600 2.5rem/1 var(--mono);letter-spacing:-.055em;width:4.05ch;height:58px;text-align:center;
-  padding:0;cursor:text;appearance:textfield;color:#ff9147;text-shadow:0 0 9px #ff692675;caret-color:var(--ivory);
+  padding:0;cursor:text;appearance:textfield;color:#ff9147;text-shadow:0 0 4px #ff692643;caret-color:var(--ivory);
 }
 #bpm::-webkit-inner-spin-button,#bpm::-webkit-outer-spin-button {appearance:none;margin:0}
 .stepper {display:grid;gap:6px}
 .stepper button,.tools button,#help,.mute,.rotate {
   box-shadow:var(--key);
-  background:linear-gradient(#ffffff10,transparent 42%,#0002),var(--rubber) 73% 28%/290px,#393a37;
+  background:linear-gradient(165deg,#393d40,#272a2d 76%);
   border-radius:4px;
 }
 .stepper button {width:30px;height:25px;font:700 1.1rem var(--mono)}
@@ -141,16 +144,16 @@ option {color:#fff6de;background:#161615}
   content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 8px #000b;
   background:linear-gradient(#ff9a4d12 1px,transparent 1px) 0 0/100% 16px,
     linear-gradient(90deg,#ff9a4d18 1px,transparent 1px) 0 0/6.25% 100%,
-    linear-gradient(162deg,#fff1,transparent 38%,#fff1 39%,transparent 55%);
+    linear-gradient(162deg,#fff1,transparent 47%);
 }
-#scope {width:100%;height:100%;display:block;filter:drop-shadow(0 0 3px #ff5e1a5c)}
+#scope {width:100%;height:100%;display:block;filter:drop-shadow(0 0 1px #ff5e1a66)}
 .screen-head {position:absolute;top:9px;left:12px;right:12px;display:flex;justify-content:space-between;
-  color:#ffa467;letter-spacing:.075em;text-shadow:0 0 7px #ff5e1acc}
+  color:#ffa467;letter-spacing:.075em;text-shadow:none}
 #mode:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:1px;
   background:#ff8a4a;box-shadow:0 0 7px #ff5e1a}
 #knobs {gap:clamp(12px,1.7vw,28px)}
 .knob {display:grid;justify-items:center;gap:3px;width:clamp(68px,6.7vw,86px)}
-.knob-value {color:#ffe5c3;font-size:.82rem}
+.knob-value {color:#f2f1ee;font-size:.82rem}
 .dial {position:relative;width:100%;aspect-ratio:1;touch-action:none;margin-bottom:-3px}
 .dial svg {width:100%;height:100%;display:block;transform:rotate(135deg);fill:none;stroke-width:2.3;stroke:#0b0b09}
 .dial .arc {stroke:#ff7a37;stroke-linecap:round}
@@ -162,56 +165,66 @@ option {color:#fff6de;background:#161615}
 }
 .dial:before,.pointer {position:absolute;inset:13%;border-radius:50%}
 .dial:before {
-  content:"";background:repeating-conic-gradient(#080807 0deg 3deg,transparent 4deg 8deg),
-    linear-gradient(140deg,#b4ac9d 4%,#3d3c39 50%,#171613 77%);
-  border:2px solid #0d0d0b;
-  box-shadow:0 1px 1px #070705,0 5px 5px #000c,3px 6px 8px #0009,inset 0 1px 3px #ffffff6e;
+  content:"";background:repeating-conic-gradient(#0e1013 0deg 2.2deg,transparent 3deg 6deg),
+    linear-gradient(135deg,#9d9fa0,#414648 50%,#0f1215 76%);
+  border:2px solid #111416;
+  box-shadow:0 1px 0 #030305,1px 4px 4px #000c,3px 6px 7px #0008,inset 0 2px 2px #fff4;
 }
 .pointer:after {
-  content:"";position:absolute;inset:12%;border-radius:50%;
-  background:var(--grain) 40% 70%/250px,conic-gradient(#454642,#242422,#464743,#656560,#393934,#33332f,#454642);
-  box-shadow:0 0 0 1px #131311,inset 1px 1px 1px #ffffff55,inset -1px -2px 2px #0009;
+  content:"";position:absolute;inset:11%;border-radius:50%;
+  background:repeating-radial-gradient(#fff1 0 .6px,#0000000c .75px 1.45px),
+    conic-gradient(from 8deg,#74787a,#f3f3ef 18%,#9ca1a5 32%,#c8cdd0 39%,#808485 53%,#edecea 71%,#959998 86%,#74787a);
+  box-shadow:0 0 0 1px #141617,inset 0 0 0 1px #e5e9eacc,inset 0 0 0 2px #51565757;
 }
-.pointer:before {content:"";position:absolute;top:4%;left:calc(50% - 2px);width:4px;height:35%;z-index:1;
-  background:#fff3d2;box-shadow:0 0 0 1px #000a;border-radius:1px}
+.pointer:before {content:"";position:absolute;top:5%;left:calc(50% - 2px);width:4px;height:39%;z-index:1;
+  background:linear-gradient(#ff5418 0 29%,#111416 29%);box-shadow:0 1px 1px #f6f6f699;border-radius:1px}
 .dial input {position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ns-resize;touch-action:none}
 
 /* Four groups of four keys per voice */
 .sequencer {padding:clamp(15px,2.7vh,28px) 0 clamp(22px,3.7vh,36px);box-shadow:var(--seam)}
 .lane {display:grid;grid-template-columns:clamp(220px,19vw,240px) repeat(4,minmax(0,1fr));gap:clamp(11px,1.4vw,19px);align-items:center}
 .beat {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:clamp(6px,.72vw,9px)}
-#ruler {color:#c5bfaf;text-align:center;margin-bottom:14px;letter-spacing:.055em;text-shadow:0 1px 2px #000}
+#ruler {color:#d8dbdc;text-align:center;margin-bottom:14px;letter-spacing:.055em;text-shadow:0 1px 2px #000}
 #ruler .tag {text-align:left}
 #ruler .beat span:first-child {color:#ff9557}
 #ruler .beat span.now {color:#fff;text-shadow:0 0 5px #ff672c,0 0 10px #ff672c;text-decoration:underline;text-underline-offset:3px}
 #tracks {display:grid;gap:clamp(12px,1.85vh,18px)}
-#tracks .lane {--tint:#ff7835;--key-color:#ff641d;--lamp:#ffae5e;--base:#98300b;--glow:#ff622c50}
-#tracks .lane:nth-child(n+3) {--tint:#efe2c1;--key-color:#e2d5b6;--lamp:#fff6d9;--base:#87785b;--glow:#fff1b324}
+#tracks .lane {--tint:#ff753e;--key-color:#ff5d23;--lamp:#ff8c55;--base:#9b2d0b}
+#tracks .lane:nth-child(n+3) {--tint:#f4eede;--key-color:#dbd7ca;--lamp:#fffef6;--base:#837e73}
 .voice {justify-content:space-between;gap:8px;padding-right:5px}
 .trigger {font-size:.95rem;gap:10px;min-height:42px;font-weight:800;text-shadow:0 1px 2px #000}
 .trigger svg {width:32px;height:28px;stroke:var(--tint);stroke-width:2.2}
 .rotate,.mute {width:34px;height:35px}
-.rotate {color:#ffe6cf;font-size:.89rem;letter-spacing:-.02em}
+.rotate {color:#f8f9f9;font-size:.89rem;letter-spacing:-.02em}
 .rotate-left {margin-left:auto}
 .mute[aria-pressed=true] {box-shadow:inset 0 2px 4px #0008,0 0 0 2px #11110f;color:#20180f;background:#ff8a4c}
 .muted .trigger {color:#c2bdaf;text-decoration:line-through}
 .muted .beat {opacity:.56}
 .pad {
-  height:clamp(43px,min(4.95vw,7.15vh),64px);border-radius:5px;position:relative;
-  background:linear-gradient(132deg,#fff1 0%,transparent 42%,#0002),var(--rubber) var(--offset,0 0)/300px,#444542;
-  box-shadow:0 3px 0 #1c1d19,0 1px 0 3px #090a08,0 3px 1px 3px #ffffff36,1px 5px 6px 2px #0008;
+  height:clamp(43px,min(4.95vw,7.15vh),64px);border-radius:4px;position:relative;
+  --cap:linear-gradient(158deg,#484c50,#373b3e 46%,#303335);
+  --side:#121517;
+  background:var(--cap);
+  box-shadow:inset 1px 1px 1px #ffffff4a,inset -1px -1px 1px #0006,
+    0 3px 0 var(--side),0 1px 0 2.5px #060709,0 3px 1px 2.5px #ffffff44,2px 5px 5px 1px #0007;
 }
-.pad:before {content:"";position:absolute;inset:0;border-radius:inherit;
-  box-shadow:inset 1px 1px 1px #ffffff5c,inset -1px -1px 1px #0006,inset 0 -4px 3px #0002}
-.pad:after {content:"";position:absolute;bottom:16%;height:4px;width:38%;border-radius:1px;
-  background:#1c1c19;box-shadow:inset 0 1px 2px #0008,0 1px 1px #ffffff3b}
+/* The oil stays on the key when its light goes out. */
+.pad[data-wear]:before {
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:var(--polish,none) center/100% 100%;
+}
+.pad[data-wear]:hover:before {
+  background-image:radial-gradient(ellipse 45% 35% at var(--touch),rgb(255 249 227 / var(--dish)),transparent),var(--polish);
+}
+.pad:after {
+  content:"";position:absolute;bottom:16%;height:3px;width:36%;border-radius:1px;
+  background:#191b1c;box-shadow:inset 0 1px 1px #0008,0 .8px .5px #ffffff47;
+}
 .pad.on {
-  background:linear-gradient(#ffffff1a,transparent),var(--rubber) var(--offset,0 0)/315px,
-    radial-gradient(ellipse at 50% 28%,var(--lamp),var(--key-color) 78%);
-  box-shadow:0 3px var(--base),0 1px 0 3px #0b0a08,0 3px 1px 3px #ffffff38,0 1px 16px var(--glow);
+  --cap:linear-gradient(157deg,var(--lamp),var(--key-color) 74%);
+  --side:var(--base);
 }
-.pad.on:before {box-shadow:inset 1px 2px 1px #ffffff97,inset -1px -1px 2px #0006,inset 0 -4px 3px #5c2a101c}
-.pad.on:after {bottom:73%;background:#352819;box-shadow:0 1px 1px #fff6}
+.pad.on:after {bottom:77%;background:#231e19;box-shadow:0 1px 1px #fff6}
 .pad.now {outline:2px solid #fff;outline-offset:1px;filter:brightness(1.25)}
 .pad:active:not(:disabled) {box-shadow:0 0 0 3px #090a08,inset 0 2px 3px #0006}
 
@@ -220,10 +233,10 @@ footer {box-shadow:var(--seam);padding:clamp(17px,2.5vh,24px) 0 clamp(23px,3.35v
 .tools {gap:12px}
 .tools button,#help {padding:0 14px;height:38px;font-size:.83rem}
 .tools svg {width:17px}
-.stripes {
-  height:23px;flex:1;max-width:235px;opacity:.87;
-  background:repeating-linear-gradient(-56deg,#ff732e 0 9px,transparent 9px 18px);
-  clip-path:polygon(15px 0,100% 0,calc(100% - 15px) 100%,0 100%);
+.slots {
+  height:22px;flex:1;max-width:147px;
+  background:repeating-linear-gradient(90deg,#0b0e11 0 3px,transparent 3px 9px);
+  filter:drop-shadow(0 1px .3px #ffffff55);
 }
 .hints {gap:22px;color:#d5d0c3;font-size:.75rem;letter-spacing:.045em}
 .hints span {gap:9px}
@@ -263,7 +276,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
   .fasteners i {width:12px;height:12px}
   .brand {width:273px}
   .sub {font-size:9px}
-  .vents,.hints {display:none}
+  .etching,.hints {display:none}
   .play {width:64px}
   .transport {gap:14px}
   .knob {width:59px}
@@ -276,8 +289,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
   .rotate {font-size:.78rem}
   .trigger svg {display:none}
   .trigger {font-size:.82rem}
-  .pad {box-shadow:0 2px #161613,0 1px 0 2px #090a08,0 2px 0 2px #ffffff34}
-  .pad.on {box-shadow:0 2px var(--base),0 1px 0 2px #090a08,0 2px 0 2px #ffffff34}
+  .pad {box-shadow:inset 1px 1px 1px #ffffff4a,0 2px var(--side),0 1px 0 2px #090a08,0 2px 0 2px #ffffff34}
   #ruler {font-size:.74rem}
   #ruler .tag {font-size:.74rem}
   #tracks {gap:11px}
@@ -347,7 +359,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
   footer {gap:12px;padding:18px 0 29px}
   .tools {gap:9px}
   .tools button {font-size:.76rem;padding:0 8px;gap:4px}
-  .stripes {height:16px}
+  .slots {height:16px}
 }
 @media(max-width:570px) {
   .lane {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 11px}
@@ -355,7 +367,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
 }
 @media(max-width:510px) {
   :root {--inset:17px}
-  .stripes {display:none}
+  .slots {display:none}
   .tools button {letter-spacing:.01em}
   .tools svg {width:15px}
   .sub {font-size:clamp(9px,2.7vw,11px);letter-spacing:.2em}
@@ -384,7 +396,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
   .tools button {padding:0 7px}
 }
 @media(forced-colors:active) {
-  .ink {mask:none}
   h1 svg,.mark {fill:CanvasText}
   .pad,.rotate,.mute,button {border:1px solid ButtonText}
   .pad.on {background:Highlight;forced-color-adjust:none}
@@ -415,7 +426,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
     <canvas id="finish" aria-hidden="true"></canvas>
     <div class="fasteners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <header>
-      <div class="brand ink">
+      <div class="brand">
         <svg class="mark" aria-hidden="true" viewBox="0 0 68 44" preserveAspectRatio="none">
           <path fill-rule="evenodd" d="M0 6 6 0H11V17H22V0H37L46 13L55 0H68L53 22L68 44H55L46 31L37 44H22V27H11V44H0Z M33 13V31L39 22Z"/>
         </svg>
@@ -431,7 +442,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
           <span class="sub">Industrial Drum Machine</span>
         </div>
       </div>
-      <div class="vents" aria-hidden="true"></div>
+      <canvas class="etching" id="etching" width="720" height="180" aria-hidden="true"></canvas>
       <div class="files">
         <label class="choose"><span class="tag">Pattern</span>
           <span class="select"><select aria-label="Pattern" id="preset"></select>
@@ -475,7 +486,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
           <button id="reset" title="Restore the selected pattern and tempo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 10a8 8 0 1 1 .5 6"/></svg>Reset</button>
           <button id="clear" title="Turn off all steps"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 13 10-10 8 8-10 10H9zM8 8l8 8m-6 5h11"/></svg>Clear</button>
         </div>
-        <div class="stripes ink" aria-hidden="true"></div>
+        <div class="slots" aria-hidden="true"></div>
         <div class="hints"><span><kbd>P</kbd> Play / stop</span><span><kbd>1–4</kbd> Mute voice</span></div>
         <button id="help" aria-label="How to play" title="How to play">?</button>
       </footer>
@@ -1095,152 +1106,246 @@ refresh();
 <script>
 "use strict";
 
-// A fixed pattern of wear. Nothing here runs on the audio or playback clock.
+// Everything is anchored to the physical case or a particular switch. No
+// pattern state, saved usage history or per-frame audio work is involved.
 window.addEventListener("load", () => {
+  const contact = [
+    { 1:1, 5:.78, 9:.94, 13:.87 },
+    { 5:.96, 13:.84 },
+    { 1:.68, 2:.56, 3:.96, 4:.65, 5:.74, 6:.62, 7:.87, 8:.79,
+      9:.59, 10:.75, 11:.98, 12:.68, 13:.83, 14:.63, 15:.95, 16:.73 },
+    {}
+  ];
+  const worn = [];
+  document.querySelectorAll("#tracks .lane").forEach((lane, track) => {
+    lane.querySelectorAll(".pad").forEach((pad, step) => {
+      const pressure = contact[track][step + 1];
+      if (!pressure) return;
+      pad.dataset.wear = String(pressure);
+      worn.push(pad);
+    });
+  });
   const panel = document.getElementById("finish");
   const ctx = panel.getContext("2d");
   if (!ctx) return;
-  let seed = 0x485816;
+
+  let seed = 0x4858;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const scatter = () => random() + random() + random() - 1.5;
-  const tile = document.createElement("canvas");
-  const brush = tile.getContext("2d");
-  const texture = name => document.documentElement.style.setProperty(name, 'url("' + tile.toDataURL() + '")');
-
-  // Fine grain, larger mottled patches and a few runs from the original sanding.
-  // Reuse this small sheet on the rubber keys with a different offset per key.
-  tile.width = tile.height = 384;
-  const grit = brush.createImageData(384, 384);
-  for (let i = 0; i < grit.data.length; i += 4) {
-    const shade = random() < .5 ? 255 : 0;
-    grit.data[i] = grit.data[i+1] = grit.data[i+2] = shade;
-    grit.data[i+3] = Math.pow(random(), 2) * 49;
-  }
-  brush.putImageData(grit, 0, 0);
-  const noise = document.createElement("canvas");
-  noise.width = noise.height = 384;
-  noise.getContext("2d").drawImage(tile, 0, 0);
-  for (const size of [8, 31, 117]) {
-    brush.globalAlpha = .46;
-    brush.drawImage(noise, 0, 0, size, size, 0, 0, 384, 384);
-  }
-  brush.globalAlpha = 1;
-  for (let i = 0; i < 1200; i++) {
-    brush.fillStyle = random() < .6 ? "#00000018" : "#fff4d912";
-    brush.fillRect(random()*384, random()*384, random()*65, .55);
-  }
-  texture("--grain");
-
-  // Tapered cuts with a dark gouge and a sliver of bare metal below it.
-  function scrape(p, x, y, length, angle, thickness, opacity) {
-    p.save();
-    p.translate(x, y);
-    p.rotate(angle);
-    p.globalAlpha = opacity;
-    p.beginPath();
-    p.moveTo(0, 0);
-    p.lineTo(length * .38, -thickness * .35);
-    p.lineTo(length, scatter() * thickness * 1.8);
-    p.lineTo(length * .28, thickness * .65);
-    p.closePath();
-    p.fillStyle = "#090705";
-    p.fill();
-    p.translate(0, Math.max(.7, thickness * .72));
-    p.fillStyle = "#f0e6d2";
-    p.fill();
-    p.restore();
-  }
-  for (let i = 0; i < 460; i++) {
-    scrape(brush, random()*384, random()*384, 4 + random()**3 * 59,
-           random()*Math.PI, .35 + random()*.8, random()*.47);
-  }
-  texture("--rubber");
-  for (const pad of document.querySelectorAll(".pad")) {
-    pad.style.setProperty("--offset", -Math.round(random()*290)+"px "+ -Math.round(random()*290)+"px");
+  const unit = x => Math.max(0, Math.min(1, x));
+  const bell = x => Math.exp(-x * x);
+  const field = Float32Array.from({ length: 65536 }, () => random() - .5);
+  function noise(x, y) {
+    const i = Math.floor(x), j = Math.floor(y);
+    const k = (i + 251 * j) & 65535;
+    const a = x - i, b = y - j;
+    const s = a*a*(3-2*a), t = b*b*(3-2*b);
+    return (field[k] * (1-s) + field[(k+1)&65535] * s) * (1-t)
+         + (field[(k+251)&65535] * (1-s) + field[(k+252)&65535] * s) * t;
   }
 
-  // Interrupt the silk-screened ink in clusters. Text on the controls is unmasked.
-  brush.fillStyle = "#000";
-  brush.fillRect(0, 0, 384, 384);
-  brush.globalCompositeOperation = "destination-out";
-  for (let i = 0; i < 2700; i++) {
-    const x = random()*384, y = random()*384;
-    const size = .5 + random()**4 * 3;
-    for (let n = 0; n < 11; n++) {
-      brush.globalAlpha = .2 + random()*.8;
-      brush.fillRect(x + scatter()*size*2.5, y + scatter()*size, random()*size, random()*1.5);
-    }
-    if (i % 12 === 0) scrape(brush, x, y, random()*70, scatter()*.7, random()*1.3, random());
-  }
-  texture("--ink");
-
-  // The heavy chips follow the four edges, with an oxidized halo and a bright
-  // narrow lip. Map the damage to the case itself so it fits both phone and rack.
-  function coat() {
-    const w = panel.clientWidth, h = panel.clientHeight;
-    if (!w || !h) return;
-    seed = 0x1689;
-    const scale = Math.min(1.5, window.devicePixelRatio || 1);
-    panel.width = Math.round(w*scale);
-    panel.height = Math.round(h*scale);
-    ctx.scale(scale, scale);
-    for (let i = 0; i < w*h/780; i++) {
-      const x = random()*w, y = random()*h;
-      const angle = random() < .5 ? scatter()*.34 : random()*Math.PI;
-      const length = 5 + random()**5 * 132;
-      const count = random() < .085 ? 6 : 1;
-      for (let n = 0; n < count; n++) {
-        scrape(ctx, x + scatter()*16, y + scatter()*6, length*(.55 + random()),
-               angle + scatter()*.065, .4 + random()*1.1, .045 + random()**3 * .40);
+  // Glossy depressions. The center absorbs light, with a broken reflection
+  // on one wall of the hollow. Only a few ridges of oil catch the light.
+  const stamp = document.createElement("canvas");
+  const paint = stamp.getContext("2d");
+  function polish(key, amount, size) {
+    stamp.width = stamp.height = size;
+    const img = paint.createImageData(size, size);
+    const ox = .5 + scatter()*.088, oy = .56 + scatter()*.08;
+    const twist = scatter()*.46, shift = random()*70;
+    const breadth = .24 + amount*.17, height = .255 + random()*.13;
+    for (let y = 0, i = 0; y < size; y++) {
+      for (let x = 0; x < size; x++, i += 4) {
+        const u = (x/size-ox)/breadth, v = (y/size-oy)/height;
+        const a = u + twist*v, b = v - twist*u;
+        const irregular = noise(a*2+shift,b*2)*.17 + noise(a*6,b*5+shift)*.06;
+        const r = Math.sqrt(a*a + b*b) + irregular;
+        if (r > 1.42) continue;
+        const patch = unit((1.23 - r)*2.3);
+        const grain = noise(u*21,v*19+shift);
+        const arch = Math.hypot(a-.18,b-.55)*39 + 2*Math.sin(3*a+b+shift);
+        const ridges = Math.sin(arch) * bell(r-.48) * unit(.55+grain*2);
+        const reflection = b-.40 + .47*a*a + .26*a + irregular;
+        const light = (.57*bell(reflection*3.6) + .23*bell((reflection-.15)*9)) * bell(a*1.25);
+        const value = amount * patch * (light - .34*bell((b+.36)*1.4) - .075 +
+          ridges*.16 + .07*grain + .09*noise(a*3+shift,b*4));
+        const bright = value > 0;
+        img.data[i] = bright ? 255 : 14;
+        img.data[i+1] = bright ? 245 : 13;
+        img.data[i+2] = bright ? 220 : 17;
+        img.data[i+3] = Math.abs(value) * 255;
       }
     }
-    const colors = ["#17100c", "#805439", "#aaa08c", "#dad4c6", "#645a4e"];
-    function flake(x, y, size, opacity) {
-      ctx.globalAlpha = opacity;
-      ctx.fillStyle = colors[Math.floor(random()*colors.length)];
+    paint.putImageData(img,0,0);
+    key.style.setProperty("--polish", 'url("' + stamp.toDataURL() + '")');
+    key.style.setProperty("--dish", (amount*.28).toFixed(2));
+    key.style.setProperty("--touch", (ox*100).toFixed(1)+"% "+(oy*100).toFixed(1)+"%");
+  }
+  worn.forEach(key => polish(key, Number(key.dataset.wear), 84));
+  polish(document.getElementById("play"), .74, 144);
+
+  // An etched interference pattern. These are individual continuous lines
+  // engraved in the nameplate, separate from the live waveform below.
+  const etching = document.getElementById("etching");
+  const pen = etching.getContext("2d");
+  pen.scale(3,3);
+  for (let n = 0; n < 31; n++) {
+    const z = n/30;
+    pen.beginPath();
+    for (let x = 0; x <= 240; x++) {
+      const t = x/240, p = (t-.54)*8.5;
+      const y = 30 + 15*(z-.5) + Math.sin(Math.PI*t) *
+        (13*Math.sin(2.6*p-3*z) + 9*Math.sin(4.1*p-4*z+.4))*bell(p*.38);
+      pen.lineTo(x,y);
+    }
+    pen.strokeStyle = n === 24 ? "#ed4816" : "#181d20";
+    pen.lineWidth = n === 24 ? 1.45 : .54;
+    pen.stroke();
+  }
+
+  // A shallow milling direction, broken up by the varying lengths of the
+  // tool passes. Unlike the impact marks this follows the whole sheet.
+  function brushing(w,h) {
+    for (let i = 0; i < w*h/58; i++) {
+      ctx.fillStyle = random() < .5 ? "#070e14" : "#f2f6f9";
+      ctx.globalAlpha = .014 + .056*random();
+      ctx.fillRect(random()*(w+105)-105,random()*h,12+random()*160,.32+random()*.53);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Broken edges in the coating. Silver substrate, dark undercut and a
+  // narrow burnished lip share one irregular boundary at three scales.
+  function impact(edge, at, length, depth) {
+    const w = panel.clientWidth, h = panel.clientHeight;
+    const span = edge % 2 ? h : w;
+    const width = Math.min(length, span*.38);
+    const shift = 100*random();
+    ctx.save();
+    ctx.translate([0,w,w,0][edge], [0,0,h,h][edge]);
+    ctx.rotate(edge*Math.PI/2);
+    ctx.translate(span*at-width/2,0);
+    const scale = 2;
+    stamp.width = Math.ceil(width*scale);
+    stamp.height = Math.ceil(depth*1.9*scale);
+    const strip = paint.createImageData(stamp.width,stamp.height);
+    for (let x = 0; x < stamp.width; x++) {
+      const t = x/stamp.width, u = x/scale;
+      const shape = Math.sin(t*Math.PI)**2;
+      const contour = depth*shape*(.75 + .61*noise(u/18,shift) + .38*noise(u/4,shift));
+      for (let y = 0; y < stamp.height; y++) {
+        const v = y/scale;
+        const broken = noise(u/6,v/3+shift)*4 + noise(u/1.9,v/1.2)*3.7 + scatter()*1.6;
+        const d = contour - v + broken*shape;
+        if (d < -3) continue;
+        const brush = noise(u/19,v*2)*43 + scatter()*45;
+        const reflection = 52*Math.sin(13*t + shift) + 24*Math.cos(32*t);
+        let silver = 166 + reflection + brush;
+        if (d < -.6) silver = 7;
+        else if (d < .75) silver = 230 + brush;
+        else if (v < 1.5) silver += 59;
+        else if (d < 2 && random() < .5) silver = 77 + brush;
+        const i = (x+y*stamp.width)*4;
+        strip.data[i] = silver + 6;
+        strip.data[i+1] = silver + 4;
+        strip.data[i+2] = silver;
+        strip.data[i+3] = 255 * unit((d+3)*.62) * unit(shape*5);
+      }
+    }
+    paint.putImageData(strip,0,0);
+    ctx.drawImage(stamp,0,0,stamp.width/scale,stamp.height/scale);
+    ctx.restore();
+  }
+
+  // Metal catches one side of a cut and occludes the other. Related lines
+  // stay together, as when a rack screw drags over the case on the way out.
+  function scar(x,y,dx,dy,bend,gauge,strength,drag) {
+    const length = Math.hypot(dx,dy);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(Math.atan2(dy,dx));
+    const stroke = (offset, size, color, alpha) => {
       ctx.beginPath();
-      ctx.moveTo(x-size, y);
-      ctx.lineTo(x, y-random()*size*.8);
-      ctx.lineTo(x+size, y + scatter()*size*.6);
-      ctx.lineTo(x+scatter()*size, y+size*random());
+      ctx.moveTo(0,offset);
+      ctx.quadraticCurveTo(length*.42,bend+offset-size*.4,length,offset);
+      ctx.quadraticCurveTo(length*.42,bend+offset+size*1.6,0,offset);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = unit(alpha);
       ctx.fill();
-    }
-    for (let i = 0; i < w*h/260; i++) {
-      const x = random()*w, y = random()*h;
-      for (let j = 0; j < 4; j++) flake(x+scatter()*8, y+scatter()*6, .4+random()**3*1.2, random()*.55);
-    }
-    for (let edge = 0; edge < 4; edge++) {
+    };
+    for (let j = 0; j <= drag; j++) {
       ctx.save();
-      ctx.translate([0,w,w,0][edge], [0,0,h,h][edge]);
-      ctx.rotate(edge * Math.PI/2);
-      const span = edge % 2 ? h : w;
-      for (let i = 0; i < span/6; i++) {
-        const x = random()*span;
-        const depth = 1 + random()**3*10;
-        const width = depth * (1 + random()*3);
-        ctx.globalAlpha = .55;
-        const stain = ctx.createRadialGradient(x,0,0,x,0,depth*2.5);
-        stain.addColorStop(0,"#96532a");
-        stain.addColorStop(1,"#8b461700");
-        ctx.fillStyle = stain;
-        ctx.fillRect(x-depth*3,0,depth*6,depth*3);
-        for (let j = 0; j < depth*11; j++) {
-          flake(x+scatter()*width, Math.abs(scatter())*depth, .6+random()**2*3.5, .36+random()*.63);
-        }
-        scrape(ctx,x,random()*6,random()*68,scatter()*.05,random()*1.4,random()*.7);
+      const spread = j ? scatter()*8 : 0;
+      const width = j ? gauge*(.12+random()*.61) : gauge;
+      const alpha = j ? strength*(.12+random()*.57) : strength;
+      if (j) {
+        ctx.translate(scatter()*length*.24,spread);
+        ctx.scale(.25+random()*.88,1);
+        ctx.rotate(scatter()*.046);
+      }
+      stroke(0,width*1.75,"#020508",alpha*.83);
+      stroke(Math.max(.65,width*.82),width,"#fbf7ed",alpha);
+      for (let k = 0; k < 15; k++) {
+        const t = random();
+        ctx.globalAlpha = alpha*random();
+        ctx.fillRect(length*(t*.84+.16*t*t),2*t*(1-t)*bend+width*scatter(),random()*4,random()*width*1.3);
       }
       ctx.restore();
     }
+    ctx.restore();
   }
-  let timeout;
-  coat();
-  const observer = new ResizeObserver(() => {
-    if (Math.abs(panel.width / panel.clientWidth - Math.min(1.5, window.devicePixelRatio || 1)) < .002 &&
-        Math.abs(panel.width / panel.height - panel.clientWidth / panel.clientHeight) < .003) return;
-    clearTimeout(timeout);
-    timeout = setTimeout(coat, 120);
-  });
-  observer.observe(panel);
+  function finish() {
+    const w = panel.clientWidth, h = panel.clientHeight;
+    if (!w || !h) return;
+    const ratio = Math.min(2,window.devicePixelRatio || 1);
+    const width = Math.round(w*ratio), height = Math.round(h*ratio);
+    if (width === panel.width && height === panel.height) return;
+    panel.width = width;
+    panel.height = height;
+    ctx.scale(ratio,ratio);
+    seed = 4567;
+    brushing(w,h);
+    seed = 4126;
+    // A dropped lower left corner, a few hard knocks and long clean rails.
+    impact(2,.955,230,16);
+    impact(3,.054,164,11);
+    impact(2,.833,63,4);
+    impact(2,.358,98,6);
+    impact(1,.721,74,5);
+    impact(0,.831,148,9);
+    impact(0,.782,29,4);
+    impact(1,.064,101,8);
+    impact(3,.723,68,4);
+
+    const top = document.querySelector(".transport").offsetTop;
+    const split = document.querySelector(".sequencer").offsetTop;
+    const foot = document.querySelector("footer").offsetTop;
+    const compact = w < 700;
+    const k = compact ? .61 : 1;
+    // Each group represents one incident. Keep the legible areas intact.
+    scar(1,h-14,156*k,-24*k,4,2.2,.91,12);
+    scar(5,h-5,54*k,-70*k,-8,1.2,.88,6);
+    scar(w*.565,h-2,146*k,-18,-10,1.25,.77,4);
+    scar(w-3,h*.72,-65*k,-39,-3,1.6,.86,7);
+    scar(w*.86,1,-122*k,39,-8,1.45,.91,8);
+    scar(w*.85,1,-24*k,29,3,1.1,.67,1);
+    scar(w-4,22,-59*k,61,-4,1.6,.94,4);
+    scar(1,top+25,85*k,-44,12,1.7,.88,7);
+    scar(w*.31,split+11,156*k,-26,13,.98,.68,5);
+    scar(w*.72,foot-13,119*k,15,6,.78,.62,1);
+    if (!compact) {
+      scar(w*.27,top-6,134,-65,10,1.35,.87,3);
+      scar(w*.38,foot+13,-88,46,-25,1.1,.94,8);
+      scar(11,split+52,76,-65,20,.9,.71,2);
+      scar(w-39,split-70,32,136,-21,.8,.63,2);
+    }
+  }
+  finish();
+  let timer;
+  new ResizeObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(finish,100);
+  }).observe(panel);
 });
 </script>
 </body>
