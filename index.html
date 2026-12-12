@@ -64,7 +64,7 @@ button:disabled {cursor:default;color:#aaa69c}
 .fasteners i:nth-child(2):before {transform:rotate(59deg)}
 .fasteners i:nth-child(3):before {transform:rotate(76deg)}
 .fasteners i:last-child:before {transform:rotate(-6deg)}
-.ink {-webkit-mask-image:var(--ink);mask-image:var(--ink);mask-size:310px}
+.ink .mark,.ink h1,.stripes {-webkit-mask-image:var(--ink);mask-image:var(--ink);mask-size:310px}
 header,.files,.brand,.choose,.transport,.number,#knobs,footer,.tools,.hints,.hints span,.voice {display:flex;align-items:center}
 header,footer {justify-content:space-between}
 header,.console {padding-inline:var(--inset)}
@@ -97,7 +97,7 @@ select {appearance:none;color:#ff9858;text-shadow:0 0 7px #ff712878;padding:0 36
 option {color:#fff6de;background:#161615}
 #export,dialog button,.tools button,.play,.trigger {font-size:.9rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 #export,dialog button {
-  padding:0 16px;color:#201f1b;
+  padding:0 16px;color:#201f1b;white-space:nowrap;
   background:linear-gradient(#fff6,transparent 65%),var(--rubber) 20% 16%/300px,#d2c7ac;
   box-shadow:var(--key)
 }
@@ -151,7 +151,7 @@ option {color:#fff6de;background:#161615}
 #knobs {gap:clamp(12px,1.7vw,28px)}
 .knob {display:grid;justify-items:center;gap:3px;width:clamp(68px,6.7vw,86px)}
 .knob-value {color:#ffe5c3;font-size:.82rem}
-.dial {position:relative;width:100%;aspect-ratio:1;touch-action:none;margin-bottom:-9%}
+.dial {position:relative;width:100%;aspect-ratio:1;touch-action:none;margin-bottom:-3px}
 .dial svg {width:100%;height:100%;display:block;transform:rotate(135deg);fill:none;stroke-width:2.3;stroke:#0b0b09}
 .dial .arc {stroke:#ff7a37;stroke-linecap:round}
 .dial:after {
@@ -294,7 +294,20 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
   .knob {max-width:74px}
   .sequencer {padding:16px 0 21px}
   footer {padding-block:15px 21px}
-  .pad {max-height:7.05vh}
+  .pad {max-height:max(40px,7.05vh)}
+}
+/* Keep all sixteen steps in view on small landscape screens. */
+@media(min-width:681px) and (max-width:755px) {
+  header {gap:15px}
+  .brand {width:239px}
+  .sub {font-size:8px;letter-spacing:.19em}
+  .lane {grid-template-columns:102px repeat(4,minmax(0,1fr));gap:9px}
+  .beat {gap:5px}
+  .voice {display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;padding:0}
+  .trigger {grid-column:1/-1;min-height:20px;gap:7px;justify-content:start}
+  .trigger svg {display:block;width:24px;height:18px}
+  .rotate,.mute {width:100%;height:26px}
+  .pad {height:48px;max-height:none}
 }
 @media(max-width:680px) {
   :root {--inset:20px}
@@ -315,7 +328,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
   .play {width:55px;height:62px;font-size:.8rem}
   .play svg {width:27px;height:27px}
   #knobs {justify-content:space-evenly;gap:4px}
-  .knob {width:clamp(44px,12vw,67px);gap:2px}
+  .knob {width:clamp(44px,12vw,67px);gap:3px}
   .knob .tag,.knob-value,.tempo .tag {font-size:.71rem;letter-spacing:.025em}
   .tempo .tag {margin-bottom:5px}
   .tempo .tag span {display:none}
@@ -336,14 +349,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
   .tools button {font-size:.76rem;padding:0 8px;gap:4px}
   .stripes {height:16px}
 }
-@media(max-width:510px) {
-  :root {--inset:17px}
+@media(max-width:570px) {
   .lane {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 11px}
   .pad {height:clamp(33px,8.9vw,42px)}
+}
+@media(max-width:510px) {
+  :root {--inset:17px}
   .stripes {display:none}
   .tools button {letter-spacing:.01em}
   .tools svg {width:15px}
-  .sub {font-size:clamp(8px,2.57vw,10.6px);letter-spacing:.2em}
+  .sub {font-size:clamp(9px,2.7vw,11px);letter-spacing:.2em}
 }
 @media(max-width:395px) {
   :root {--inset:15px}
@@ -363,8 +378,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
   .tempo {display:flex;align-items:center;justify-content:space-evenly}
   .tempo .tag {margin:0}
   .tempo .tag span {display:inline}
-  .sub {font-size:7.7px}
+  .sub {font-size:8.7px;letter-spacing:.16em}
   #export {gap:4px;padding:0 7px;font-size:.73rem}
+  #export svg {display:none}
   .tools button {padding:0 7px}
 }
 @media(forced-colors:active) {
