@@ -3,403 +3,526 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#131313">
-  <meta name="description" content="Program a 16-step industrial beat in your browser. Shape four synthesized drum voices, shift the groove and export a WAV loop with HEXONXONX.">
+  <meta name="theme-color" content="#17181c">
+  <meta name="description" content="Play a 16-step industrial drum machine. Shape four synthesized drum voices, edit velocity and export a loop as audio.">
   <title>HEXONXONX • Industrial Drum Machine</title>
   <style>
 :root {
-  color-scheme:dark;
-  --orange:#ff521b;
-  --ivory:#faf7ee;
-  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
-  --inset:clamp(28px,3.5vw,46px);
-  --seam:inset 0 1px #ffffff29,0 -1px #0b0c0ecc;
-  --key:inset 0 1px .6px #ffffff47,inset 1px 0 .7px #fff2,inset -1px -1px .7px #0006,
-        0 2px #141519,0 0 0 1.5px #08090a,0 2px 1px 1.5px #ffffff36,1px 4px 5px #0008;
-  --machined:linear-gradient(113deg,#aeb2b4,#eceded 23%,#cdd0d1 33%,#a8acaf 64%,#d8dad9 84%,#afb0af);
-  font-family:"Helvetica Neue",Arial,sans-serif;
-  background:#101010;
+  font-family: "Arial Narrow", "Aptos Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+  color: #111015;
+  font-synthesis: weight;
+  background: #151619;
+  --white: #f8fdff;
+  --ice: #97caff;
 }
-* {box-sizing:border-box}
+* { box-sizing: border-box; }
 body {
-  margin:0; min-height:100vh;min-height:100svh;display:grid;place-items:center;
-  grid-template-columns:minmax(0,1fr); padding:clamp(20px,3.4vh,52px) 3vw max(44px,5vh);
-  background:radial-gradient(ellipse at 32% 8%,#222427 0%,#141518 51%,#090a0c 96%);
+  margin: 0;
+  min-height: 100svh;
+  padding: .7vw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  background: radial-gradient(ellipse at center, #36363c, #161619 78%);
 }
-button,select,input {font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-input {min-width:0}
-button {border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none}
-button:hover:not(:disabled),select:hover {filter:brightness(1.18)}
-button:active:not(:disabled) {transform:translateY(2px)}
-button:disabled {cursor:default;color:#aaa69c}
-.defs {position:absolute;width:0;height:0}
-.icon,.voice svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
-
-/* Two pieces of metal under one broad light. The brushed finish and
-   impacts are behind all lettering, displays and moving parts. */
+button, select, input {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  min-width: 0;
+  margin: 0;
+}
+button, select { cursor: pointer; text-transform: uppercase; }
+button { touch-action: manipulation; }
+button:disabled { cursor: default; opacity: .5; }
+button, input, select { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid #15243b;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px white;
+  border-radius: 4px;
+}
+input[type="number"] { appearance: textfield; text-align: center; }
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-appearance: none; }
+svg, canvas { display: block; }
+svg { pointer-events: none; }
+.icon { fill: none; stroke: currentColor; stroke-width: 3; }
 .machine {
-  color:var(--ivory);width:min(100%,1216px);position:relative;isolation:isolate;
-  border-radius:7px;border:2px solid #0c0e10;
-  background:linear-gradient(168deg,#fff1,transparent 38%,#0002 78%,#fff1),
-    linear-gradient(103deg,#33383d,#484e54 13%,#323639 25%,#24282b 43%,#373b40 65%,#292d31 85%,#3b4043);
-  box-shadow:inset 0 -1px #d6dbe299,inset 2px 0 1px #bcc0c266,inset -2px 0 2px #070808bd,
-    inset 0 -3px 1px #15191d,inset 0 -4px 1px #fff3,
-    0 1px #94999b,0 4px #191b1e,0 6px #09090a,0 10px #1a1c1d,
-    0 12px #040406,2px 17px 15px #000c,10px 35px 70px #000b;
+  width: min(100%, max(970px, 177svh));
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 2.7% / 5%;
+  background: #99989b;
+  text-transform: uppercase;
+  font-weight: 700;
+  box-shadow: 0 1px 1px #060607, 0 4px 0 #383739, 0 8px 14px #020205aa;
 }
-#finish,.fasteners {position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:-1}
-.fasteners {display:grid;grid-template-columns:1fr auto;align-content:space-between;padding:12px}
-.fasteners i {
-  width:15px;height:15px;border-radius:50%;
-  background:conic-gradient(from 32deg,#a2a4a4,#575959 16%,#e9e9e6 39%,#727577 59%,#efeee9 81%,#a2a4a4);
-  border:1px solid #171a1c;
-  box-shadow:inset 0 1px 1px #fffb,inset 0 -1px 1px #0008,0 0 0 1.4px #090a0c,
-    0 1px 1px 2px #fbf9ef70,0 -1px 1px 2px #08090a80;
+#finish, .machine::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
 }
-.fasteners i:before {
-  content:"";display:block;width:63%;height:63%;margin:18.5%;transform:rotate(20deg);
-  background:linear-gradient(#030405 52%,#505558);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+#finish { z-index: -1; }
+.machine::after {
+  content: "";
+  box-shadow: inset 0 1px 1px #fffffff5, inset 1px 0 2px #fdfaf8d9,
+    inset 0 -2px 2px #3b383b, inset 0 -3px 1px #fff9, inset 0 0 7px #25212499;
 }
-.fasteners i:nth-child(2):before {transform:rotate(53deg)}
-.fasteners i:nth-child(3):before {transform:rotate(69deg)}
-.fasteners i:last-child:before {transform:rotate(-6deg)}
+header, .sequencer, .editor { position: relative; margin-inline: 2.25cqw; }
+header {
+  height: 13.65cqw;
+  padding-top: .45cqw;
+  display: grid;
+  grid-template-columns: 25% 53% 12% 10%;
+  align-items: center;
+}
+.brand { position: relative; height: 100%; }
+.signature {
+  display: flex;
+  gap: .7cqw;
+  position: absolute;
+  inset: 0 0 0 .5cqw;
+  align-items: center;
+  padding-bottom: .5cqw;
+  filter: drop-shadow(0 1px 0 #ffffff99);
+}
+.mark { width: 32%; overflow: visible; }
+.slash { stroke: #ffdae9; stroke-width: 3; filter: drop-shadow(0 0 1px #fb007d) drop-shadow(0 0 4px #ff0073); }
+h1 {
+  width: 63%;
+  font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  margin: 0;
+  font-weight: 900;
+  font-size: 2.58cqw;
+  letter-spacing: -.05em;
+  line-height: 1;
+  color: #1a181d;
+  fill: currentColor;
+}
+h1 svg { width: 100%; overflow: visible; }
+h1 text { font-size: 44px; letter-spacing: -.015em; stroke: #121116; stroke-width: .65px; }
+h1 .subtitle { font-size: 19px; font-weight: 700; stroke: none; letter-spacing: .085em; }
+.utility {
+  display: flex;
+  position: absolute;
+  bottom: .08cqw;
+  left: .7cqw;
+  align-items: center;
+  justify-content: space-between;
+  width: 89%;
+  font-size: 1.08cqw;
+  letter-spacing: .06em;
+}
+.utility button, .swing { display: inline-flex; align-items: center; justify-content: center; height: 2.25cqw; gap: .42em; min-width: 2.1cqw; }
+.utility button { letter-spacing: inherit; }
+.utility .icon { width: 1.12em; }
+.swing span { color: var(--white); text-shadow: 0 0 4px #294573, 0 0 .4em #5893ff; }
+#swing { width: 1.5em; font-weight: bold; text-shadow: inherit; font-size: 1.16em; }
+#help::after { position: absolute; content: ""; width: 1.12em; height: 1.12em; border-radius: 50%; border: .09em solid; }
+#scope { min-width: 0; width: 100%; height: 12.5cqw; }
+.transport {
+  height: 9.8cqw;
+  display: grid;
+  grid-template-rows: 2.12cqw 2.65cqw 1fr;
+  color: var(--white);
+  align-items: center;
+  text-align: center;
+  margin-top: .25cqw;
+}
+.patterns, .tempo {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+  white-space: nowrap;
+  font-size: 1.5cqw;
+  text-shadow: 0 0 .16em #3364a3, 0 0 .45em #75bcff, 0 0 .9em #65baff;
+}
+.patterns button, .tempo button {
+  width: 1.8cqw;
+  height: 2.25cqw;
+  font-size: 1.04cqw;
+  text-shadow: inherit;
+}
+#preset {
+  width: 8cqw;
+  text-align: center;
+  text-align-last: center;
+  appearance: none;
+  text-shadow: inherit;
+  line-height: 1.3;
+  letter-spacing: .015em;
+}
+#preset.long { font-size: 1.08cqw; }
+#preset option { background: #2c3039; color: white; }
+.tempo button { font-size: 1.4cqw; opacity: .67; }
+.tempo label { font-size: 1.5cqw; }
+#bpm { width: 1.65em; font-size: 2.45cqw; letter-spacing: -.025em; text-shadow: inherit; }
+.transport-keys { position: relative; display: grid; grid-template-columns: 52% auto; align-self: end; height: 3.8cqw; }
+.transport-keys > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  stroke: white;
+  fill: none;
+  stroke-width: 1.4;
+  filter: drop-shadow(0 0 .25cqw #fff9);
+}
+.transport-keys button { display: grid; place-items: center; }
+.transport-keys button svg { width: 1.85cqw; fill: white; filter: drop-shadow(0 0 .4cqw white); }
+#play svg { margin-left: .28cqw; filter: drop-shadow(0 0 .14cqw #00ff97) drop-shadow(0 0 .46cqw #00ffb7); }
+#play[aria-pressed="true"] { background: radial-gradient(ellipse, #00ffaf66, transparent 65%); }
+#play[aria-pressed="true"] svg { fill: #6effbf; }
+#stop svg { margin-right: .25cqw; }
+#stop:active svg { fill: #ffa5b4; }
+#master { height: 100%; display: flex; align-items: center; justify-content: flex-end; }
 
-header,.files,.brand,.choose,.transport,.number,#knobs,footer,.tools,.hints,.hints span,.voice {display:flex;align-items:center}
-header,footer {justify-content:space-between}
-header,.console {padding-inline:var(--inset)}
-header {position:relative;gap:clamp(25px,4vw,65px);padding-block:clamp(20px,3vh,31px);color:#141719}
-header:before {
-  content:"";position:absolute;inset:0;z-index:-2;border-radius:5px 5px 1px 1px;
-  background:linear-gradient(178deg,#ffffff32,transparent 56%,#0001),var(--machined);
-  box-shadow:inset 1px 2px 1px #ffffffcf,inset -2px -1px 1px #393c3e8c,inset 0 -3px #ffffff70,
-    0 1px 0 #060809,0 2px 1px #c6caca69,0 5px 7px #080a0b6b;
+/* Each grid column starts at the same edge on the ruler and on all four voices. */
+.sequencer { margin-right: 3cqw; }
+.lane {
+  display: grid;
+  grid-template-columns: 22.8% repeat(4, minmax(0, 1fr));
+  column-gap: .82cqw;
+  align-items: center;
 }
-.brand {flex:none;gap:4.2%;width:clamp(290px,32.4vw,398px)}
-.mark {width:20%;height:auto;aspect-ratio:1.25;fill:#ec4610}
-.print {width:75.8%}
-h1 {margin:0}
-h1 span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-h1 svg {width:100%;display:block;fill:currentColor}
-.sub {display:block;font-weight:800;font-size:clamp(10px,1.11vw,13.6px);letter-spacing:.228em;line-height:1.15;
-  margin-top:6px;white-space:nowrap;text-transform:uppercase}
-.etching {flex:1 1 0;min-width:0;height:clamp(42px,5.3vw,64px);max-width:264px;pointer-events:none}
-.files {gap:20px}
-.choose {gap:14px}
-.tag,.screen-head,.knob-value,#ruler,kbd,.hints,.rotate,select {font:700 .8rem var(--mono);letter-spacing:.07em;text-transform:uppercase}
-.tag {color:#f2f2ed;text-shadow:0 1px 2px #000}
-.choose .tag {color:#232629;text-shadow:0 1px #ffffff66}
-.select {position:relative}
-.choose,.select,select {min-width:0}
-.select .icon {position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--orange)}
-select,#export,dialog button {height:45px;border-radius:4px}
-select {appearance:none;color:#f9f5eb;padding:0 36px 0 14px;width:176px;
-  font-size:.94rem;letter-spacing:.04em;
-  background:#141719;
-  box-shadow:inset 1px 2px 5px #0009,0 1px 1px #fffe,0 -1px 1px #000b;border:3px solid #15181a}
-option {color:#fff6de;background:#161615}
-#export,dialog button,.tools button,.play,.trigger {font-size:.9rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-#export,dialog button {
-  padding:0 16px;color:#f6f6f4;white-space:nowrap;
-  background:linear-gradient(168deg,#343739,#232628 68%);box-shadow:var(--key);border-radius:3px
+.beat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3cqw; }
+#ruler { height: 2.6cqw; font-size: 1.76cqw; text-align: center; line-height: 1; }
+#ruler span { position: relative; top: -.18cqw; }
+#ruler .now::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border-top: .68cqw solid white;
+  border-inline: .42cqw solid transparent;
+  filter: drop-shadow(0 0 4px var(--ice));
 }
-#export svg {stroke-width:2.4;color:#ff7946}
-
-/* Transport, phosphor displays and machined encoders */
-.transport {gap:clamp(16px,2.4vw,35px);padding:clamp(17px,2.65vh,28px) 0}
-.play {
-  position:relative;isolation:isolate;
-  width:clamp(75px,8.1vw,102px);height:clamp(73px,10.5vh,92px);border-radius:5px;
-  flex:none;flex-direction:column;gap:4px;color:#1d160f;font-weight:900;letter-spacing:.09em;
-  background:linear-gradient(165deg,#ff9967 0%,#ff692c 17%,#f85616 87%,#f35922);
-  box-shadow:inset 1px 2px 1px #ffbf93,inset -1px -2px 2px #a62a0c,
-    0 4px 0 #912b0d,0 1px 0 4px #090807,0 3px 1px 4px #ffffff54,2px 9px 10px 2px #0009;
+#tracks .lane { height: 4.94cqw; }
+.voice { display: grid; grid-template-columns: 66% 8% 8% 10% 8%; align-items: center; }
+.voice button { height: 3.7cqw; display: flex; align-items: center; justify-content: center; font-size: 1.62cqw; }
+.voice .trigger { justify-content: flex-start; text-align: left; font-size: 1.83cqw; }
+.trigger span { border-left: .11cqw solid; padding-left: .96cqw; line-height: 1; }
+.trigger small {
+  display: block;
+  font-size: .79em;
+  margin-top: .18em;
+  color: white;
+  text-shadow: 0 0 3px #4654ca, 0 0 .32em #769bff, 0 0 .7em #819fff;
 }
-.play:before {content:"";position:absolute;inset:0;z-index:-1;background:var(--polish,none) center/100% 100%;border-radius:inherit}
-.play svg {width:34px;height:34px;fill:currentColor}
-.play[aria-label=Stop] {background:#ff935c;box-shadow:inset 1px 2px 4px #ffb991,0 0 0 4px #0b0b08,0 0 14px #ff652649}
-.tempo {flex:none}
-.tempo .tag {display:block;margin-bottom:9px}
-.tempo .tag span {color:#d0c7b6}
-.number {gap:8px}
-#bpm {
-  font:600 2.5rem/1 var(--mono);letter-spacing:-.055em;width:4.05ch;height:58px;text-align:center;
-  padding:0;cursor:text;appearance:textfield;color:#ff9147;text-shadow:0 0 4px #ff692643;caret-color:var(--ivory);
+.trigger svg {
+  width: 44%;
+  margin-right: 5%;
+  stroke: white;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 .11cqw var(--light)) drop-shadow(0 0 .33cqw var(--light)) drop-shadow(0 0 .5cqw var(--light));
 }
-#bpm::-webkit-inner-spin-button,#bpm::-webkit-outer-spin-button {appearance:none;margin:0}
-.stepper {display:grid;gap:6px}
-.stepper button,.tools button,#help,.mute,.rotate {
-  box-shadow:var(--key);
-  background:linear-gradient(165deg,#393d40,#272a2d 76%);
-  border-radius:4px;
+.rotate .icon { width: 1.1cqw; stroke-width: 4; }
+.voice .mute { margin-left: .29cqw; }
+.voice button[aria-pressed="true"] {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  text-shadow: 0 0 3px #311c36, 0 0 8px var(--light);
 }
-.stepper button {width:30px;height:25px;font:700 1.1rem var(--mono)}
-.display,#bpm {
-  border:3px solid #0b0b0a;border-radius:5px;
-  box-shadow:0 1px 1px #ffffff4d,0 -2px 3px #0009,0 0 0 3px #19181585,inset 1px 3px 7px #000;
-  background:linear-gradient(160deg,#ffffff0a,transparent 54%),
-    repeating-linear-gradient(#ff9a4d09 0 1px,transparent 1px 3px),#110f0c;
-}
-.display {position:relative;min-width:0;flex:1;height:clamp(90px,12vh,111px);overflow:hidden}
-.display:after {
-  content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 8px #000b;
-  background:linear-gradient(#ff9a4d12 1px,transparent 1px) 0 0/100% 16px,
-    linear-gradient(90deg,#ff9a4d18 1px,transparent 1px) 0 0/6.25% 100%,
-    linear-gradient(162deg,#fff1,transparent 47%);
-}
-#scope {width:100%;height:100%;display:block;filter:drop-shadow(0 0 1px #ff5e1a66)}
-.screen-head {position:absolute;top:9px;left:12px;right:12px;display:flex;justify-content:space-between;
-  color:#ffa467;letter-spacing:.075em;text-shadow:none}
-#mode:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:1px;
-  background:#ff8a4a;box-shadow:0 0 7px #ff5e1a}
-#knobs {gap:clamp(12px,1.7vw,28px)}
-.knob {display:grid;justify-items:center;gap:3px;width:clamp(68px,6.7vw,86px)}
-.knob-value {color:#f2f1ee;font-size:.82rem}
-.dial {position:relative;width:100%;aspect-ratio:1;touch-action:none;margin-bottom:-3px}
-.dial svg {width:100%;height:100%;display:block;transform:rotate(135deg);fill:none;stroke-width:2.3;stroke:#0b0b09}
-.dial .arc {stroke:#ff7a37;stroke-linecap:round}
-.dial:after {
-  content:"";position:absolute;inset:-1%;border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(from -136deg,#e4d8bc 0deg 1.7deg,transparent 1.7deg 11.25deg);
-  mask:radial-gradient(transparent 64%,#000 65% 69%,transparent 70%),conic-gradient(from 222deg,#000 276deg,transparent 276deg);
-  mask-composite:intersect;
-}
-.dial:before,.pointer {position:absolute;inset:13%;border-radius:50%}
-.dial:before {
-  content:"";background:repeating-conic-gradient(#0e1013 0deg 2.2deg,transparent 3deg 6deg),
-    linear-gradient(135deg,#9d9fa0,#414648 50%,#0f1215 76%);
-  border:2px solid #111416;
-  box-shadow:0 1px 0 #030305,1px 4px 4px #000c,3px 6px 7px #0008,inset 0 2px 2px #fff4;
-}
-.pointer:after {
-  content:"";position:absolute;inset:11%;border-radius:50%;
-  background:repeating-radial-gradient(#fff1 0 .6px,#0000000c .75px 1.45px),
-    conic-gradient(from 8deg,#74787a,#f3f3ef 18%,#9ca1a5 32%,#c8cdd0 39%,#808485 53%,#edecea 71%,#959998 86%,#74787a);
-  box-shadow:0 0 0 1px #141617,inset 0 0 0 1px #e5e9eacc,inset 0 0 0 2px #51565757;
-}
-.pointer:before {content:"";position:absolute;top:5%;left:calc(50% - 2px);width:4px;height:39%;z-index:1;
-  background:linear-gradient(#ff5418 0 29%,#111416 29%);box-shadow:0 1px 1px #f6f6f699;border-radius:1px}
-.dial input {position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ns-resize;touch-action:none}
-
-/* Four groups of four keys per voice */
-.sequencer {padding:clamp(15px,2.7vh,28px) 0 clamp(22px,3.7vh,36px);box-shadow:var(--seam)}
-.lane {display:grid;grid-template-columns:clamp(220px,19vw,240px) repeat(4,minmax(0,1fr));gap:clamp(11px,1.4vw,19px);align-items:center}
-.beat {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:clamp(6px,.72vw,9px)}
-#ruler {color:#d8dbdc;text-align:center;margin-bottom:14px;letter-spacing:.055em;text-shadow:0 1px 2px #000}
-#ruler .tag {text-align:left}
-#ruler .beat span:first-child {color:#ff9557}
-#ruler .beat span.now {color:#fff;text-shadow:0 0 5px #ff672c,0 0 10px #ff672c;text-decoration:underline;text-underline-offset:3px}
-#tracks {display:grid;gap:clamp(12px,1.85vh,18px)}
-#tracks .lane {--tint:#ff753e;--key-color:#ff5d23;--lamp:#ff8c55;--base:#9b2d0b}
-#tracks .lane:nth-child(n+3) {--tint:#f4eede;--key-color:#dbd7ca;--lamp:#fffef6;--base:#837e73}
-.voice {justify-content:space-between;gap:8px;padding-right:5px}
-.trigger {font-size:.95rem;gap:10px;min-height:42px;font-weight:800;text-shadow:0 1px 2px #000}
-.trigger svg {width:32px;height:28px;stroke:var(--tint);stroke-width:2.2}
-.rotate,.mute {width:34px;height:35px}
-.rotate {color:#f8f9f9;font-size:.89rem;letter-spacing:-.02em}
-.rotate-left {margin-left:auto}
-.mute[aria-pressed=true] {box-shadow:inset 0 2px 4px #0008,0 0 0 2px #11110f;color:#20180f;background:#ff8a4c}
-.muted .trigger {color:#c2bdaf;text-decoration:line-through}
-.muted .beat {opacity:.56}
+.muted .beat, .muted .trigger svg { opacity: .46; }
 .pad {
-  height:clamp(43px,min(4.95vw,7.15vh),64px);border-radius:4px;position:relative;
-  --cap:linear-gradient(158deg,#484c50,#373b3e 46%,#303335);
-  --side:#121517;
-  background:var(--cap);
-  box-shadow:inset 1px 1px 1px #ffffff4a,inset -1px -1px 1px #0006,
-    0 3px 0 var(--side),0 1px 0 2.5px #060709,0 3px 1px 2.5px #ffffff44,2px 5px 5px 1px #0007;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 4.76cqw;
+  color: var(--light);
+  touch-action: manipulation;
+  isolation: isolate;
 }
-/* The oil stays on the key when its light goes out. */
-.pad[data-wear]:before {
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:var(--polish,none) center/100% 100%;
+.hex { position: absolute; width: 97%; height: 95%; stroke-linejoin: round; fill: none; }
+.score { stroke: #28232c87; stroke-width: 1; }
+.etched { stroke: #ffffffda; stroke-width: 1; }
+.diodes {
+  stroke: color-mix(in srgb, var(--light), white 73%);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: .4 3;
+  filter: drop-shadow(0 0 1px var(--light));
 }
-.pad[data-wear]:hover:before {
-  background-image:radial-gradient(ellipse 45% 35% at var(--touch),rgb(255 249 227 / var(--dish)),transparent),var(--polish);
+.rest { stroke: white; stroke-width: 1.8; filter: drop-shadow(0 0 2.5px var(--light)); }
+.hit { display: none; }
+.pad.on { touch-action: none; cursor: ns-resize; }
+.on .diodes { stroke: white; stroke-width: 2; }
+.on .rest { display: none; }
+.on .hex {
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--light) calc(var(--power) * 48%), transparent), transparent);
+  filter: drop-shadow(0 0 calc(1px + 2px * var(--power)) var(--light));
 }
-.pad:after {
-  content:"";position:absolute;bottom:16%;height:3px;width:36%;border-radius:1px;
-  background:#191b1c;box-shadow:inset 0 1px 1px #0008,0 .8px .5px #ffffff47;
+.on .hit {
+  display: inline;
+  stroke: white;
+  stroke-linecap: round;
+  opacity: var(--power);
+  filter: drop-shadow(0 0 1px var(--light)) drop-shadow(0 0 4px var(--light));
 }
-.pad.on {
-  --cap:linear-gradient(157deg,var(--lamp),var(--key-color) 74%);
-  --side:var(--base);
-}
-.pad.on:after {bottom:77%;background:#231e19;box-shadow:0 1px 1px #fff6}
-.pad.now {outline:2px solid #fff;outline-offset:1px;filter:brightness(1.25)}
-.pad:active:not(:disabled) {box-shadow:0 0 0 3px #090a08,inset 0 2px 3px #0006}
+.pulse { transform-origin: 50px 25px; transform: scaleY(var(--amplitude)); stroke-width: 3.1; }
+.underline { stroke-width: 4; }
+.pad.now .diodes { stroke: white; stroke-width: 2.5; stroke-dasharray: none; }
+.pad.now .hex, .pad:active .hex { filter: drop-shadow(0 0 .36cqw white) drop-shadow(0 0 .32cqw var(--light)); }
+.pad.on.now .hit { opacity: 1; }
+.pad:active .etched { stroke-width: 2; }
 
-/* Lower rail */
-footer {box-shadow:var(--seam);padding:clamp(17px,2.5vh,24px) 0 clamp(23px,3.35vh,33px);gap:clamp(18px,2.5vw,38px)}
-.tools {gap:12px}
-.tools button,#help {padding:0 14px;height:38px;font-size:.83rem}
-.tools svg {width:17px}
-.slots {
-  height:22px;flex:1;max-width:147px;
-  background:repeating-linear-gradient(90deg,#0b0e11 0 3px,transparent 3px 9px);
-  filter:drop-shadow(0 1px .3px #ffffff55);
+/* Controls and light plots */
+.editor {
+  margin-top: 1.25cqw;
+  display: grid;
+  grid-template-columns: 20.6% minmax(0, 1fr);
+  padding-bottom: 2.62cqw;
+  margin-right: .92cqw;
 }
-.hints {gap:22px;color:#d5d0c3;font-size:.75rem;letter-spacing:.045em}
-.hints span {gap:9px}
-kbd {font-size:.8rem;background:#1c1c19;border:1px solid #8e887b;padding:4px 6px;border-radius:3px;color:var(--ivory)}
-#help {width:36px;height:36px;flex:none;border-radius:50%;font:800 1.1rem var(--mono)}
-#status {position:absolute;top:calc(100% + 21px);width:100%;font:500 .84rem var(--mono);text-align:center;overflow-wrap:anywhere}
-dialog {background:#242523;border:1px solid #878376;color:var(--ivory);border-radius:6px;max-width:min(92vw,515px);
-  padding:28px;line-height:1.55;box-shadow:0 12px 70px #000}
-dialog::backdrop {background:#000b}
-dialog h2 {margin-top:0;font-size:1.4rem;letter-spacing:.03em;text-transform:uppercase}
-dialog strong {color:#ffab73}
-dialog button {background:var(--orange);color:#211914}
-button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:focus-visible) {
-  outline:3px solid #86dbff;outline-offset:3px;z-index:3;position:relative;
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  padding: .65cqw .44cqw .1cqw 0;
+  margin-left: -.41cqw;
+  font-size: 1.52cqw;
 }
-.dial:has(input:focus-visible) {border-radius:50%}
-.dial input:focus-visible {position:absolute}
+.tools button {
+  position: relative;
+  min-height: 3.3cqw;
+  text-shadow: 0 1px #ffffff3d;
+}
+.tools button[aria-pressed="true"] { color: white; text-shadow: 0 0 2px #126b62, 0 0 .5em #00ffba, 0 0 .7em #00ffca; }
+.tools [data-bank][aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  width: 1.22em;
+  height: .22em;
+  border-radius: .06em;
+  background: white;
+  top: -.09em;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 .25em #00ffb3, 0 0 .53em #00ff9b;
+}
+#knobs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.knob { display: grid; justify-items: center; text-align: center; cursor: ns-resize; }
+.knob .tag { line-height: 1; font-size: 1.65cqw; }
+.knob .plot {
+  stroke: white;
+  fill: none;
+  width: 72%;
+  height: 2.62cqw;
+  margin: .2cqw 0 .51cqw;
+  overflow: visible;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 .08cqw var(--light)) drop-shadow(0 0 .25cqw var(--light)) drop-shadow(0 0 .42cqw var(--light));
+}
+.knob:nth-child(6) .plot { stroke-width: 4; stroke-linecap: butt; }
+.dial { position: relative; width: 88%; aspect-ratio: 1; display: grid; place-items: center; }
+.dial > * { position: absolute; }
+.dial input { cursor: ns-resize; opacity: 0; width: 100%; height: 100%; touch-action: none; }
+.dial:has(input:focus-visible) { outline: 2px solid white; border-radius: 50%; }
+.ticks { width: 100%; height: 100%; overflow: visible; stroke: #f6f5fa; stroke-width: 1.15; }
+.ticks .lit { stroke: white; stroke-width: 3.2; filter: drop-shadow(0 0 1px var(--light)) drop-shadow(0 0 3px var(--light)); }
+.bezel {
+  border-radius: 50%;
+  width: 81%;
+  height: 81%;
+  background: conic-gradient(from 158deg, #726c69, #f8f7ed 7%, #ada5a3 12%, #5c5a59 19%, #e6e3e5 24%, #878285 28%, #f9f9f6 36%, #716d71 45%, #edece9 53%, #9f9996 60%, #efeeeb 65%, #868082 75%, #625e5d 78%, #ece6e2 86%, #85827c 94%, #726c69);
+  box-shadow: inset 0 .1cqw .11cqw #fff, inset 0 -.15cqw .2cqw #332f30,
+    0 .05cqw .12cqw #151012, 0 .43cqw .56cqw #17121588, 0 1.12cqw 1.33cqw -.29cqw #0505089e;
+}
+.bezel::before {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #39343555, #ffffff55 9deg, #ffffff00 17deg, #3e3b3d47 28deg, #39343555 30deg);
+  mask: radial-gradient(closest-side, transparent 82%, #000 96%, transparent);
+}
+.spun {
+  position: absolute;
+  inset: 9%;
+  border-radius: inherit;
+  background:
+    repeating-radial-gradient(circle closest-side, #ffffff0e 0 .5px, transparent .9px 1.3px, #20202513 1.6px 1.9px),
+    conic-gradient(from 3deg, #736f71, #aca8a9 9%, #e0ddda 13%, #928c8c 23%, #676263 27%, #9d9695 35%, #dcd9d6 42%, #827d7d 51%, #a59e9f 59%, #d4cdca 64%, #958e8c 72%, #666062 76%, #a19b9b 85%, #dfdcda 91%, #736f71);
+  box-shadow: 0 1px 1px #fff, 0 -1px 1px #3b3638, inset 0 1px 4px #403839;
+}
+.knob-value {
+  color: white;
+  text-transform: none;
+  letter-spacing: -.012em;
+  font-size: 1.73cqw;
+  text-shadow: 0 0 .3em #fff8, 0 .05em .18em #493f45bc;
+}
+#master .knob { width: 100%; }
+#master .dial { width: 100%; margin-top: .4cqw; }
+#master .tag { color: white; text-shadow: 0 0 .29em #fff9, 0 1px 3px #272435; font-size: 1.43cqw; }
+#master .knob-value { opacity: 0; }
+#master .dial:focus-within .knob-value, #master .dial:hover .knob-value { opacity: 1; }
+@media (hover: hover) {
+  button:enabled:hover, select:hover, input[type=number]:hover { color: white; text-shadow: 0 0 6px #3364b5, 0 0 12px #73c5ff; }
+  .pad:hover .diodes { stroke-width: 2.6; stroke: white; stroke-dasharray: none; }
+  .pad:hover .hex { filter: drop-shadow(0 0 3px var(--light)); }
+}
+#status:not(:empty) {
+  pointer-events: none;
+  position: absolute;
+  top: 10.5cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  background: #101419ee;
+  border-radius: .4em;
+  color: white;
+  font-size: clamp(14px, 1.12cqw, 24px);
+  padding: .45em .9em;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px #2226;
+  text-transform: none;
+}
+dialog { background: #e8e7e8; color: #161619; width: min(90vw, 33rem); font: 1rem/1.48 system-ui, sans-serif; border-radius: 16px; border: none; padding: 1.65em; }
+dialog::backdrop { background: #17171abf; backdrop-filter: blur(6px); }
+dialog h2 { margin: 0 0 1em; font-size: 1.35rem; }
+dialog form:first-child { float: right; }
+dialog form:first-child button { font-size: 1.6em; line-height: 1; width: 1.3em; height: 1.3em; }
+dialog form:last-child button { background: #192126; color: white; border-radius: 7px; padding: .6em 1.3em; }
 
-@media(max-width:1040px) {
-  body {padding-inline:2vw}
-  :root {--inset:32px}
-  .choose .tag {display:none}
-  .files {gap:14px}
-  .lane {grid-template-columns:194px repeat(4,minmax(0,1fr));gap:12px}
-  .trigger {font-size:.85rem;gap:5px}
-  .trigger svg {width:27px}
-  .voice {gap:6px;padding-right:2px}
-  .mute,.rotate {width:31px;height:34px}
-  .transport {gap:18px}
-  .pad {border-radius:4px}
-  .hints {gap:15px}
-  .tools button {padding:0 10px}
+/* Give smaller screens full-size touch targets while keeping the panel order. */
+@media (max-width: 970px) {
+  .machine { width: min(100%, 97vw); border-radius: 22px; }
+  header {
+    grid-template-columns: 37% 47% 16%;
+    grid-template-rows: 19cqw 9cqw;
+    height: auto;
+    align-items: center;
+    padding: 1cqw 0 .7cqw;
+  }
+  .signature { gap: 1cqw; padding-bottom: 2cqw; }
+  .utility { width: 96%; bottom: 0; font-size: 1.7cqw; }
+  .utility button, .swing { min-width: 4cqw; height: 4.4cqw; }
+  #scope { width: 98%; margin-left: 2%; height: 15cqw; }
+  #master { grid-column: 3; grid-row: 1; }
+  #master .tag { font-size: 2cqw; }
+  #master .dial { width: 90%; }
+  #master .knob-value { font-size: 2.5cqw; }
+  .transport {
+    grid-column: 1 / -1;
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 2.2cqw;
+    height: 100%;
+  }
+  .patterns, .tempo, .transport-keys { flex: 1; }
+  .patterns button, .tempo button { width: 6cqw; height: 6cqw; font-size: 2.5cqw; }
+  .tempo button { font-size: 3cqw; }
+  #preset { width: 100%; font-size: 2.85cqw; }
+  #preset.long { font-size: 2.15cqw; }
+  .tempo label { font-size: 2.7cqw; }
+  #bpm { font-size: 3.55cqw; }
+  .transport-keys { max-width: 24cqw; height: 7cqw; align-self: center; }
+  .transport-keys button svg { width: 3.45cqw; }
+  .sequencer { margin-right: 2cqw; }
+  #ruler { height: 3.8cqw; font-size: 2.16cqw; }
+  #tracks .lane { height: 5.35cqw; }
+  .voice { grid-template-columns: 52% repeat(4, 12%); }
+  .voice .trigger { font-size: 2.1cqw; }
+  .voice button { height: 5cqw; font-size: 2cqw; }
+  .voice .mute { margin: 0; }
+  .trigger svg { width: 28%; }
+  .trigger span { padding-left: .5cqw; }
+  .rotate .icon { width: 1.6cqw; }
+  .editor { grid-template-columns: 1fr; margin: 1cqw 2.25cqw 0; }
+  .tools { grid-template-columns: repeat(9, 1fr); padding: 1cqw 0 1.3cqw; margin: 0; font-size: 2cqw; }
+  .tools button { min-height: 5cqw; }
+  .knob .tag { font-size: 2cqw; }
+  .knob-value { font-size: 2.1cqw; }
+  .knob .plot { height: 3.4cqw; }
+  .dial { width: 92%; }
+  #status:not(:empty) { position: fixed; top: 4vh; }
 }
-@media(max-width:870px) {
-  :root {--inset:26px}
-  .fasteners {padding:9px}
-  .fasteners i {width:12px;height:12px}
-  .brand {width:273px}
-  .sub {font-size:9px}
-  .etching,.hints {display:none}
-  .play {width:64px}
-  .transport {gap:14px}
-  .knob {width:59px}
-  #knobs {gap:9px}
-  .tempo .tag,.knob .tag {font-size:.72rem}
-  #bpm {font-size:2rem}
-  .lane {grid-template-columns:161px repeat(4,minmax(0,1fr));gap:10px}
-  .beat {gap:6px}
-  .rotate,.mute {width:28px;height:32px}
-  .rotate {font-size:.78rem}
-  .trigger svg {display:none}
-  .trigger {font-size:.82rem}
-  .pad {box-shadow:inset 1px 1px 1px #ffffff4a,0 2px var(--side),0 1px 0 2px #090a08,0 2px 0 2px #ffffff34}
-  #ruler {font-size:.74rem}
-  #ruler .tag {font-size:.74rem}
-  #tracks {gap:11px}
-  .screen-head {left:7px;right:7px;font-size:.72rem}
-  #mode:before {display:none}
-  .files {gap:12px}
-  #export {font-size:.8rem;padding:0 10px}
-  select {width:158px;font-size:.85rem;padding-left:10px}
-}
-@media(max-height:760px) and (min-width:681px) {
-  body {padding-block:18px 38px}
-  header {padding-block:17px}
-  .transport {padding:16px 0}
-  .knob {max-width:74px}
-  .sequencer {padding:16px 0 21px}
-  footer {padding-block:15px 21px}
-  .pad {max-height:max(40px,7.05vh)}
-}
-/* Keep all sixteen steps in view on small landscape screens. */
-@media(min-width:681px) and (max-width:755px) {
-  header {gap:15px}
-  .brand {width:239px}
-  .sub {font-size:8px;letter-spacing:.19em}
-  .lane {grid-template-columns:102px repeat(4,minmax(0,1fr));gap:9px}
-  .beat {gap:5px}
-  .voice {display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;padding:0}
-  .trigger {grid-column:1/-1;min-height:20px;gap:7px;justify-content:start}
-  .trigger svg {display:block;width:24px;height:18px}
-  .rotate,.mute {width:100%;height:26px}
-  .pad {height:48px;max-height:none}
-}
-@media(max-width:680px) {
-  :root {--inset:20px}
-  body {padding:13px 8px 44px}
-  .fasteners {padding:9px}
-  .fasteners i {width:11px;height:11px}
-  header {flex-direction:column;gap:19px;padding-block:20px 18px}
-  .brand {width:min(91%,310px)}
-  .sub {font-size:clamp(8px,2.57vw,10.6px)}
-  .files {width:100%;justify-content:space-between}
-  .select,.choose,select {width:100%}
-  #export {flex:none;font-size:.8rem}
-  select,#export {height:40px}
-  .transport {display:grid;grid-template-columns:auto auto 1fr;gap:16px 13px;padding:18px 0 16px}
-  .display {height:70px;grid-column:1/-1;grid-row:2}
-  .screen-head {left:10px;right:10px;top:7px}
-  #mode:before {display:inline-block}
-  .play {width:55px;height:62px;font-size:.8rem}
-  .play svg {width:27px;height:27px}
-  #knobs {justify-content:space-evenly;gap:4px}
-  .knob {width:clamp(44px,12vw,67px);gap:3px}
-  .knob .tag,.knob-value,.tempo .tag {font-size:.71rem;letter-spacing:.025em}
-  .tempo .tag {margin-bottom:5px}
-  .tempo .tag span {display:none}
-  .number {gap:5px}
-  #bpm {font-size:1.53rem;height:48px;width:4.1ch}
-  .stepper button {width:25px;height:24px}
-  .sequencer {padding:12px 0 21px}
-  .lane {grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 10px}
-  .voice {grid-column:1/-1;justify-content:flex-start;gap:11px}
-  .trigger {min-height:39px;font-size:.95rem;gap:10px}
-  .trigger svg {display:inline;width:31px}
-  .rotate,.mute {width:42px;height:36px;font-size:.9rem}
-  #ruler {display:none}
-  #tracks {gap:13px}
-  .pad {height:42px}
-  footer {gap:12px;padding:18px 0 29px}
-  .tools {gap:9px}
-  .tools button {font-size:.76rem;padding:0 8px;gap:4px}
-  .slots {height:16px}
-}
-@media(max-width:570px) {
-  .lane {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 11px}
-  .pad {height:clamp(33px,8.9vw,42px)}
-}
-@media(max-width:510px) {
-  :root {--inset:17px}
-  .slots {display:none}
-  .tools button {letter-spacing:.01em}
-  .tools svg {width:15px}
-  .sub {font-size:clamp(9px,2.7vw,11px);letter-spacing:.2em}
-}
-@media(max-width:395px) {
-  :root {--inset:15px}
-  .transport {gap:13px 10px}
-  .play {width:48px}
-  .knob {width:43px}
-  .tools svg {display:none}
-  .tools button {padding:0 11px}
-  select {padding-left:7px;font-size:.8rem;padding-right:27px}
-  .select .icon {right:6px}
-}
-@media(max-width:365px) {
-  .transport {grid-template-columns:auto 1fr;gap:12px}
-  .display {grid-column:1/-1;grid-row:3}
-  #knobs {grid-column:1/-1;justify-content:space-evenly}
-  .knob {width:56px}
-  .tempo {display:flex;align-items:center;justify-content:space-evenly}
-  .tempo .tag {margin:0}
-  .tempo .tag span {display:inline}
-  .sub {font-size:8.7px;letter-spacing:.16em}
-  #export {gap:4px;padding:0 7px;font-size:.73rem}
-  #export svg {display:none}
-  .tools button {padding:0 7px}
-}
-@media(forced-colors:active) {
-  h1 svg,.mark {fill:CanvasText}
-  .pad,.rotate,.mute,button {border:1px solid ButtonText}
-  .pad.on {background:Highlight;forced-color-adjust:none}
-  .pad.now {outline-color:CanvasText}
+@media (max-width: 660px) {
+  body { padding: 1.5vw; }
+  header {
+    margin: 0 3.1cqw;
+    grid-template-columns: 1fr 19cqw;
+    grid-template-rows: 13cqw 19cqw 17.5cqw;
+    padding: 2cqw 0 1.2cqw;
+  }
+  .brand {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 54% 46%;
+    align-items: center;
+  }
+  .signature, .utility { position: static; padding: 0; }
+  .mark { width: 30%; }
+  .utility { width: 100%; font-size: 3cqw; letter-spacing: 0; }
+  .utility button, .swing { height: 9cqw; min-width: 6cqw; gap: .12em; }
+  #swing { font-size: max(16px, 3.4cqw); }
+  #scope { margin: 0; width: 100%; height: 100%; grid-column: 1 / -1; }
+  .transport {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: 52% minmax(0, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 0 1.4cqw;
+  }
+  .patterns, .tempo { height: 100%; }
+  #preset { font-size: 4.35cqw; }
+  #preset.long { font-size: 3.1cqw; }
+  .patterns button, .tempo button { flex-shrink: 0; width: 7.6cqw; height: 100%; font-size: 3cqw; }
+  .tempo button { font-size: 5cqw; }
+  .tempo label { font-size: 3.65cqw; }
+  #bpm { font-size: 5.5cqw; }
+  .transport-keys { grid-column: 2; grid-row: 1 / -1; margin-right: 2cqw; max-width: none; height: 12cqw; }
+  .transport-keys button svg { width: 5.4cqw; }
+  #master { grid-column: 2; grid-row: 3; }
+  #master .tag { font-size: 2.8cqw; }
+  #master .dial { width: 77%; }
+  #master .knob-value { font-size: 3cqw; }
+  .sequencer { margin: 0 3.2cqw; }
+  #ruler { display: none; }
+  #tracks .lane {
+    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .72cqw 2.6cqw;
+    margin-top: 1cqw;
+  }
+  .voice { grid-column: 1 / -1; grid-template-columns: 1fr repeat(4, 10cqw); }
+  .voice button { font-size: 4cqw; height: 9cqw; }
+  .voice .trigger { font-size: 4.4cqw; }
+  .trigger span { display: flex; gap: 2cqw; align-items: center; padding: .5cqw 0 .5cqw 2cqw; }
+  .trigger small { margin-top: 0; }
+  .trigger svg { width: 13.4cqw; }
+  .rotate .icon { width: 3.2cqw; }
+  .beat { gap: .82cqw; }
+  .pad { height: 11cqw; }
+  .hex { height: 97%; }
+  .editor { margin: 3cqw 3cqw 0; padding-bottom: 4cqw; }
+  .tools { grid-template-columns: repeat(6, 1fr); font-size: 3.45cqw; padding: 1cqw 0 2.4cqw; }
+  .tools button { min-height: 9cqw; }
+  .tools button:nth-last-child(-n+3) { grid-column: span 2; font-size: 3.25cqw; }
+  #knobs { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 2cqw; }
+  .knob .tag { font-size: 4cqw; }
+  .knob .plot { height: 6cqw; margin: 1cqw 0; }
+  .knob-value { font-size: 4.25cqw; }
+  .bezel { box-shadow: inset 0 .2cqw .45cqw #fff, inset 0 -.24cqw .4cqw #332f30, 0 .24cqw .4cqw #202022, 0 1.2cqw 1.4cqw #17121588; }
+  #status:not(:empty) { max-width: 94vw; white-space: normal; width: max-content; }
 }
 </style>
   
@@ -407,99 +530,92 @@ button:focus-visible,select:focus-visible,input:focus-visible,.dial:has(input:fo
   
   
   
+  
 </head>
 <body>
-  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
-      <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
-      <symbol id="kick" viewBox="0 0 36 28"><path d="M1 14h4c1 0 1-12 4-12s3 24 6 24 3-19 6-19 3 12 5 12 2-5 5-5h4"/></symbol>
-      <symbol id="snare" viewBox="0 0 36 28"><path d="M1 14h3l2-9 2 18 2-21 3 24 2-19 2 13 2-16 2 17 3-11 2 8 2-6 2 2h5"/></symbol>
-      <symbol id="hat" viewBox="0 0 36 28"><path d="M1 14h3l2-11 2 22 2-20 2 18 2-15 2 12 2-10 2 8 2-7 2 5 2-4 2 3 2-1h5"/></symbol>
-      <symbol id="metal" viewBox="0 0 36 28"><path d="M1 14h3V4h5v19h5V7h5v14h5V9h5v5h6"/></symbol>
-      <path id="x-ink" d="M0 0h11l5 12 5-12h11l-10 21 10 21H21l-5-12-5 12H0l10-21z"/>
-      <path id="o-ink" fill-rule="evenodd" d="M6 0h18l6 6v30l-6 6H6l-6-6V6zm5 9-1 1v22l1 1h8l1-1V10l-1-1z"/>
-      <path id="n-ink" d="M0 42V0h10l11 22V0h9v42H20L9 20v22z"/>
-    </defs>
-  </svg>
   <main class="machine" aria-label="Hexonxonx drum machine">
     <canvas id="finish" aria-hidden="true"></canvas>
-    <div class="fasteners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <header>
       <div class="brand">
-        <svg class="mark" aria-hidden="true" viewBox="0 0 68 44" preserveAspectRatio="none">
-          <path fill-rule="evenodd" d="M0 6 6 0H11V17H22V0H37L46 13L55 0H68L53 22L68 44H55L46 31L37 44H22V27H11V44H0Z M33 13V31L39 22Z"/>
-        </svg>
-        <div class="print">
-          <h1><span>HEXONXONX</span>
-            <svg viewBox="0 0 310 42" aria-hidden="true">
-              <path d="M0 0h10v16h10V0h10v42H20V26H10v16H0zM35 0h27v9H45v7h14v9H45v8h17v9H35z"/>
-              <use href="#x-ink" x="65"/><use href="#o-ink" x="101"/><use href="#n-ink" x="136"/>
-              <use href="#x-ink" x="170"/><use href="#o-ink" x="206"/><use href="#n-ink" x="241"/>
-              <use href="#x-ink" x="275"/>
+        <div class="signature">
+          <svg class="mark" viewBox="0 0 136 76" aria-hidden="true">
+            <defs>
+              <linearGradient id="ink" x2=".3" y2="1">
+                <stop stop-color="#535157"/><stop offset=".55" stop-color="#101014"/><stop offset="1" stop-color="#343036"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#ink)" d="M1 73 31 3h17L36 31h20L68 3h16L54 73H38l12-29H30L18 73Z
+              M91 3h17l4 19 15-19h10l-22 32 9 38h-17l-6-24-19 24H62l35-42Z"/>
+            <path class="slash" d="M59 73 89 3"/>
+          </svg>
+          <h1 aria-label="HEXONXONX Industrial Drum Machine">
+            <svg viewBox="0 0 238 65" aria-hidden="true">
+              <text x="0" y="35" textLength="235" lengthAdjust="spacingAndGlyphs">HEXONXONX</text>
+              <text class="subtitle" x="0" y="62" textLength="235" lengthAdjust="spacingAndGlyphs">INDUSTRIAL DRUM MACHINE</text>
             </svg>
           </h1>
-          <span class="sub">Industrial Drum Machine</span>
+        </div>
+        <div class="utility">
+          <label class="swing" title="Swing delays every other step">
+            Swing <span><input id="swing" type="number" aria-label="Swing" min="0" max="40" inputmode="numeric" value="8">%</span>
+          </label>
+          <button id="export" title="Download the current loop" aria-label="Export WAV">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>WAV
+          </button>
+          <button id="help" title="How to play" aria-label="How to play">?</button>
         </div>
       </div>
-      <canvas class="etching" id="etching" width="720" height="180" aria-hidden="true"></canvas>
-      <div class="files">
-        <label class="choose"><span class="tag">Pattern</span>
-          <span class="select"><select aria-label="Pattern" id="preset"></select>
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
-        </label>
-        <button id="export">
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg>
-          <span>Export WAV</span>
-        </button>
-      </div>
-    </header>
-    <div class="console">
-      <section class="transport" aria-label="Playback and sound">
-        <button class="play" id="play" aria-label="Play" aria-keyshortcuts="P Space">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21z"/></svg>
-          <span>Play</span>
-        </button>
+      <canvas id="scope" role="img" aria-label="Four voice waves and playback position"></canvas>
+      <section class="transport" aria-label="Playback">
+        <div class="patterns">
+          <button id="previous" aria-label="Previous pattern">◀</button>
+          <select id="preset" aria-label="Pattern"></select>
+          <button id="next" aria-label="Next pattern">▶</button>
+        </div>
         <div class="tempo">
-          <label for="bpm" class="tag">Tempo <span>/ BPM</span></label>
-          <div class="number">
-            <input id="bpm" aria-label="Tempo in beats per minute" type="number" min="60" max="200" value="126" inputmode="numeric">
-            <div class="stepper">
-              <button id="faster" aria-label="Raise tempo">+</button>
-              <button id="slower" aria-label="Lower tempo">−</button>
-            </div>
-          </div>
+          <button id="slower" aria-label="Lower tempo">−</button>
+          <label><input id="bpm" type="number" aria-label="Tempo in beats per minute" min="60" max="200" value="126" inputmode="numeric"> BPM</label>
+          <button id="faster" aria-label="Raise tempo">+</button>
         </div>
-        <div class="display">
-          <canvas id="scope" role="img" aria-label="One bar of the pattern as a waveform"></canvas>
-          <div class="screen-head"><span id="mode">Ready</span><span id="position">01 / 16</span></div>
+        <div class="transport-keys">
+          <svg viewBox="0 0 180 58" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M1 29 22 1H158L179 29 158 57H22Z M94 10V48"/>
+          </svg>
+          <button id="play" aria-keyshortcuts="P Space" aria-label="Play" title="Play (P)"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 1 26 14 3 27Z"/></svg></button>
+          <button id="stop" aria-label="Stop" title="Stop (P)"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 4H24V24H4Z"/></svg></button>
         </div>
-        <div id="knobs"></div>
       </section>
-      <section class="sequencer" aria-label="Step sequencer">
-        <div id="ruler" class="lane"><div class="tag">Voice</div></div>
-        <div id="tracks"></div>
-      </section>
-      <footer>
-        <div class="tools">
-          <button id="undo" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
-          <button id="reset" title="Restore the selected pattern and tempo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 10a8 8 0 1 1 .5 6"/></svg>Reset</button>
-          <button id="clear" title="Turn off all steps"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 13 10-10 8 8-10 10H9zM8 8l8 8m-6 5h11"/></svg>Clear</button>
-        </div>
-        <div class="slots" aria-hidden="true"></div>
-        <div class="hints"><span><kbd>P</kbd> Play / stop</span><span><kbd>1–4</kbd> Mute voice</span></div>
-        <button id="help" aria-label="How to play" title="How to play">?</button>
-      </footer>
-    </div>
+      <div id="master"></div>
+    </header>
+    <section class="sequencer" aria-label="Step sequencer">
+      <div id="ruler" class="lane" aria-hidden="true"><div></div></div>
+      <div id="tracks"></div>
+    </section>
+    <section class="editor" aria-label="Sound controls">
+      <div class="tools">
+        <button data-bank="sound" title="Master sound controls">Sound</button>
+        <button id="filter" title="Toggle the low-pass filter">Filter</button>
+        <button id="delay" title="Toggle delay">Delay</button>
+        <button id="fx" title="Toggle drive">FX</button>
+        <button data-bank="mod" title="Pitch and decay for each voice">Mod</button>
+        <button data-bank="mix" title="Voice levels and mix controls">Mix</button>
+        <button id="undo" disabled>Undo</button>
+        <button id="reset" title="Restore the selected pattern">Reset</button>
+        <button id="clear" title="Turn off all steps">Clear</button>
+      </div>
+      <div id="knobs"></div>
+    </section>
     <div role="status" id="status"></div>
   </main>
   <dialog aria-labelledby="help-title">
-    <h2 id="help-title">Playing Hexonxonx</h2>
-    <p>Press <strong>Play</strong> and tap a pad to add or remove a hit. Every group of four pads is a beat. Tap a voice name to hear it on its own.</p>
-    <p>Use <strong>−1</strong> or <strong>+1</strong> next to a voice to move its hits one step earlier or later. Hits wrap between steps 1 and 16. Undo reverses one click.</p>
-    <p>Use the speaker buttons or keys <strong>1–4</strong> to mute voices. Press <strong>P</strong> to start or stop the loop, or use the space bar outside a control. Use the arrow keys to move between pads.</p>
-    <p>Type a tempo from 60 to 200 BPM. Drag a knob up or down, or focus it and use the arrow keys. <strong>Swing</strong> delays alternate hits. <strong>Drive</strong> adds grit. <strong>Level</strong> sets the output volume.</p>
-    <p><strong>Export WAV</strong> saves one loopable bar of the audible mix. Refreshing the page clears your edits. Undo can restore a pattern after switching, clearing or resetting it.</p>
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="help-title">Playing HEXONXONX</h2>
+    <p><strong>Play</strong> starts the loop. Press <kbd>P</kbd> or use the space bar outside a control to start or stop. Change the preset with the arrows beside its name. Edit BPM or Swing directly.</p>
+    <p><strong>Steps</strong> &nbsp; Tap a hexagon to toggle a hit. Drag a lit step vertically to set velocity. Use arrow keys to move between steps, Space to toggle and Shift + ↑ or ↓ to change velocity.</p>
+    <p><strong>Voices</strong> &nbsp; Tap a voice to audition it. The arrows beside each voice shift its rhythm by one step. Use M or keys 1–4 to mute and S to solo. Multiple solos can play together.</p>
+    <p><strong>Knobs</strong> &nbsp; Drag vertically or focus and use the arrow keys. Double-click to restore a default. Sound shapes the whole kit, Mod adjusts pitch and decay per voice, and Mix controls individual levels, swing and effects.</p>
+    <p><strong>Effects</strong> &nbsp; Filter, Delay and FX toggle the low-pass filter, echo and drive. Adjust time and feedback to change the echo. The Mix dial sets how much echo you hear.</p>
+    <p><strong>WAV</strong> exports one loop of the audible mix. Clear empties the grid. Reset restores the preset. Undo rolls back the last edit. Refreshing the page clears edits.</p>
     <form method="dialog"><button>Got it</button></form>
   </dialog>
 <script>
@@ -534,7 +650,17 @@ const presets = [
 
 function loadPattern(index) {
   const { bpm, swing, rows } = presets[index];
-  return { index, bpm, swing, rows: rows.map(row => [...row].map(c => c === "X")) };
+  return {
+    index, bpm, swing,
+    rows: rows.map(row => [...row].map(c => c === "X")),
+    // Keep factory hits at their original level. Leave headroom for new hits.
+    velocities: rows.map(row => [...row].map(c => c === "X" ? 127 : 100))
+  };
+}
+
+function shiftVoice(pattern, track, rotate) {
+  pattern.rows[track] = rotate(pattern.rows[track]);
+  pattern.velocities[track] = rotate(pattern.velocities[track]);
 }
 
 // Delay every second note, borrowing the same amount from the next interval.
@@ -556,7 +682,7 @@ function rotateLeft(row) {
   return [...row.slice(1), row[0]];
 }
 
-const rhythm = { presets, loadPattern, stepSeconds, toggleStep, rotateRight, rotateLeft };
+const rhythm = { presets, loadPattern, stepSeconds, toggleStep, rotateRight, rotateLeft, shiftVoice };
 if (typeof module !== "undefined") module.exports = rhythm;
 </script>
 <script>
@@ -566,7 +692,8 @@ class HexonxonxKit {
     this.context = context;
     this.disposed = false;
 
-    this.noise = context.createBuffer(1, Math.ceil(context.sampleRate / 2), context.sampleRate);
+    // Both the master and the snare can double the 320 ms noise envelope.
+    this.noise = context.createBuffer(1, Math.ceil(context.sampleRate * 1.28), context.sampleRate);
     const samples = this.noise.getChannelData(0);
     // Use the same noise for every take so small edits can be compared by ear.
     let seed = 126;
@@ -586,10 +713,63 @@ class HexonxonxKit {
     this.analyser = context.createAnalyser();
     this.analyser.fftSize = 2048;
     this.drive.connect(saturator).connect(this.output);
-    this.output.connect(this.analyser);
-    this.output.connect(context.destination);
+    // Catch rare overshoots from the 2x resampling filter at maximum drive.
+    // The transfer is exactly linear for samples already in range.
+    const ceiling = context.createWaveShaper();
+    ceiling.curve = Float32Array.of(-1, 1);
+    this.output.connect(ceiling);
+    ceiling.connect(this.analyser);
+    ceiling.connect(context.destination);
     this.drive.gain.value = 1.45;
     this.output.gain.value = 0.65;
+
+    // Mix the four tracks before the filter. Keep the feedback loop outside
+    // the resonant filter and put the soft clipper after both return paths.
+    this.filter = context.createBiquadFilter();
+    this.filter.type = "lowpass";
+    this.tracks = Array.from({ length: 4 }, () => {
+      const level = context.createGain();
+      level.connect(this.filter);
+      return { level };
+    });
+    this.dry = context.createGain();
+    this.wet = context.createGain();
+    this.echo = context.createDelay(1);
+    this.feedback = context.createGain();
+    this.filter.connect(this.dry).connect(this.drive);
+    this.filter.connect(this.echo).connect(this.wet).connect(this.drive);
+    this.echo.connect(this.feedback).connect(this.echo);
+    this.setSound();
+  }
+
+  setSound({
+    tune = 0, decay = 100, cutoff = 20000, res = 0,
+    time = 0.25, feedback = 36, mix = 0,
+    gains = [], pitchOffsets = [], decayScales = []
+  } = {}) {
+    if (this.disposed) return;
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+    const set = (param, value) => {
+      // Start with the requested mix on the very first sample. Smooth edits
+      // while the kit is ringing to prevent clicks.
+      if (this.started) param.setTargetAtTime(value, this.context.currentTime, 0.01);
+      else param.value = value;
+    };
+    this.tracks.forEach((track, i) => {
+      set(track.level.gain, clamp(gains[i] ?? 1, 0, 1));
+      const semitones = clamp(tune, -12, 12) + clamp(pitchOffsets[i] ?? 0, -12, 12);
+      track.pitch = 2 ** (semitones / 12);
+      track.length = clamp(decay, 25, 200) / 100 * clamp(decayScales[i] ?? 1, 0.25, 2);
+    });
+    // A low-pass at Nyquist is transparent, even at higher device sample rates.
+    const nyquist = this.context.sampleRate / 2;
+    set(this.filter.frequency, cutoff >= 20000 && !res ? nyquist : clamp(cutoff, 100, nyquist * 0.98));
+    set(this.filter.Q, -3 + 0.18 * clamp(res, 0, 100));
+    set(this.echo.delayTime, clamp(time, 0.05, 1));
+    set(this.feedback.gain, clamp(feedback, 0, 85) / 100);
+    const wet = clamp(mix, 0, 100) / 100;
+    set(this.dry.gain, 1 - wet);
+    set(this.wet.gain, wet);
   }
 
   setDrive(percent) {
@@ -604,24 +784,28 @@ class HexonxonxKit {
 
   hit(trackIndex, time, velocity = 1) {
     if (this.disposed || velocity <= 0) return;
+    this.started = true;
     const ctx = this.context;
     const start = Math.max(time, ctx.currentTime);
+    const track = this.tracks[trackIndex];
+    const tuned = hz => Math.min(ctx.sampleRate * 0.48, hz * track.pitch);
 
     // A short attack keeps the transients sharp without a discontinuity.
     const strike = (source, signal, level, decay) => {
       const env = ctx.createGain();
+      const stop = start + decay * track.length;
       env.gain.setValueAtTime(0, start);
       env.gain.linearRampToValueAtTime(level * Math.min(1, velocity), start + 0.001);
-      env.gain.exponentialRampToValueAtTime(0.0001, start + decay);
-      signal.connect(env).connect(this.drive);
+      env.gain.exponentialRampToValueAtTime(0.0001, stop);
+      signal.connect(env).connect(track.level);
       source.start(start);
-      source.stop(start + decay);
+      source.stop(stop);
     };
 
     const tone = (hz, level, decay, endHz = hz, fall = 0.02) => {
       const osc = ctx.createOscillator();
-      osc.frequency.setValueAtTime(hz, start);
-      if (hz !== endHz) osc.frequency.exponentialRampToValueAtTime(endHz, start + fall);
+      osc.frequency.setValueAtTime(tuned(hz), start);
+      if (hz !== endHz) osc.frequency.exponentialRampToValueAtTime(tuned(endHz), start + fall);
       strike(osc, osc, level, decay);
     };
 
@@ -630,7 +814,7 @@ class HexonxonxKit {
       source.buffer = this.noise;
       const filter = ctx.createBiquadFilter();
       filter.type = type;
-      filter.frequency.value = hz;
+      filter.frequency.value = tuned(hz);
       filter.Q.value = 0.8;
       source.connect(filter);
       strike(source, filter, level, decay);
@@ -667,6 +851,8 @@ class HexonxonxKit {
     this.disposed = true;
     this.output.gain.setTargetAtTime(0, this.context.currentTime, 0.004);
     setTimeout(() => {
+      this.feedback.disconnect();
+      this.echo.disconnect();
       this.drive.disconnect();
       this.output.disconnect();
     }, 50);
@@ -676,20 +862,35 @@ class HexonxonxKit {
 globalThis.HexonxonxKit = HexonxonxKit;
 </script>
 <script>
-// Render two identical bars. The second starts with the previous bar's ringing tails.
-globalThis.renderBar = async function renderBar(pattern, muted, drive, volume) {
+// The first bar normally covers all ringing tails. Allow more warm-up time
+// when decay is extended or echoes need several repeats to drop by 60 dB.
+function warmupSeconds(sound = {}) {
+  const { decay = 100, decayScales = [], mix = 0, feedback = 36, time = 0.25 } = sound;
+  const tail = 0.64 * Math.min(200, decay) / 100 * Math.min(2, Math.max(1, ...decayScales));
+  if (!mix) return tail;
+  const ratio = Math.min(85, Math.max(0, feedback)) / 100;
+  const repeats = ratio ? Math.ceil(Math.log(0.001) / Math.log(ratio)) : 1;
+  return tail + repeats * Math.min(1, Math.max(0.05, time));
+}
+
+globalThis.renderBar = async function renderBar(pattern, muted, drive, volume, sound) {
   const rate = 44100;
   const frames = Math.round(rate * 240 / pattern.bpm);
-  const context = new OfflineAudioContext(1, frames * 2, rate);
+  const bars = 1 + Math.max(1, Math.ceil(warmupSeconds(sound) * rate / frames));
+  const context = new OfflineAudioContext(1, frames * bars, rate);
   const kit = new HexonxonxKit(context);
   kit.setDrive(drive);
   kit.setVolume(volume);
+  if (sound) kit.setSound(sound);
 
-  for (let bar = 0; bar < 2; bar++) {
+  for (let bar = 0; bar < bars; bar++) {
     let time = bar * frames / rate;
     for (let step = 0; step < 16; step++) {
       pattern.rows.forEach((row, track) => {
-        if (!muted[track] && row[step]) kit.hit(track, time);
+        if (!muted[track] && row[step]) {
+          const velocity = pattern.velocities?.[track]?.[step] ?? 127;
+          kit.hit(track, time, velocity / 127);
+        }
       });
       time += stepSeconds(step, pattern.bpm, pattern.swing);
     }
@@ -697,7 +898,7 @@ globalThis.renderBar = async function renderBar(pattern, muted, drive, volume) {
 
   const take = await context.startRendering();
   const loop = context.createBuffer(1, frames, rate);
-  loop.copyToChannel(take.getChannelData(0).subarray(frames), 0);
+  loop.copyToChannel(take.getChannelData(0).subarray(-frames), 0);
   return loop;
 };
 
@@ -737,80 +938,542 @@ if (typeof module !== "undefined") {
 <script>
 "use strict";
 
+// The faceplate and the light patterns are drawn at display resolution. Only
+// the cached layers and the playhead need compositing on the playback clock.
+(() => {
+  const plate = document.getElementById("finish");
+  const scope = document.getElementById("scope");
+  const screen = scope.getContext("2d");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const width = 830, height = 204, axis = 108;
+
+  function ramp(gradient, stops) {
+    for (const [position, color] of stops) gradient.addColorStop(position, color);
+    return gradient;
+  }
+
+  function brushMetal() {
+    const ctx = plate.getContext("2d");
+    const w = plate.width, h = plate.height;
+    // Broad, slightly angled strip-light reflections in the satin finish.
+    const angle = Math.min(w, h) * (h > w ? .035 : .16);
+    ctx.fillStyle = ramp(ctx.createLinearGradient(0, 0, w, -angle), [
+      [0, "#a09da0"], [.034, "#bfbdc0"], [.075, h > w ? "#bdbabe" : "#e0dee3"],
+      [.1, h > w ? "#aca8af" : "#d5d2d8"], [.16, "#949297"], [.22, "#747375"],
+      [.33, "#747174"], [.47, "#626062"], [.64, "#757475"],
+      [.8, "#69686b"], [1, "#858487"]
+    ]);
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = ramp(ctx.createLinearGradient(0, 0, 0, h), [
+      [0, "#ede7f100"], [.20, "#e6e0eb05"], [.36, "#ddd6df5a"],
+      [.63, "#e0dce359"], [.83, "#bbb7c061"], [1, "#a39fa249"]
+    ]);
+    ctx.fillRect(0, 0, w, h);
+
+    // Fine interrupted passes follow one milling direction. Seeded paths
+    // keep the grain and isolated hairline marks still between repaints.
+    let seed = 0x4858;
+    const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const unit = Math.max(.55, Math.min(2, w / 1620));
+    ctx.scale(unit, unit);
+    const W = w / unit, H = h / unit;
+    for (const ink of ["#302b34", "#fffcff"]) {
+      ctx.fillStyle = ink;
+      for (let i = 0; i < W * H / 53; i++) {
+        ctx.globalAlpha = .014 + random() ** 2 * .065;
+        ctx.fillRect(random() * (W + 100) - 100, random() * H,
+          8 + 175 * random() ** 2, .34 + .56 * random());
+      }
+    }
+    ctx.globalAlpha = 1;
+    function scratch(x, y, dx, dy) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(dy, dx));
+      const length = Math.hypot(dx, dy);
+      for (let i = 0; i < 6; i++) {
+        const offset = i ? (random() - .5) * 12 : 0;
+        const reach = length * (i ? random() * .73 + .1 : 1);
+        ctx.beginPath();
+        ctx.moveTo(0, offset);
+        ctx.quadraticCurveTo(reach * .45, offset + .8, reach, offset - 1);
+        ctx.quadraticCurveTo(reach * .45, offset + 1.7, 0, offset);
+        ctx.fillStyle = "#26222e36";
+        ctx.fill();
+        ctx.translate(0, .7);
+        ctx.fillStyle = "#f7f2ff79";
+        ctx.fill();
+        ctx.rotate((random() - .5) * .16);
+      }
+      ctx.restore();
+    }
+    scratch(0, H - 54, 69, 51);
+    scratch(12, H - 16, 46, -29);
+    scratch(W - 32, 3, -57, 26);
+    scratch(W - 1, H - 65, -37, 36);
+    scratch(W * .71, H, 83, -16);
+  }
+
+  // Corresponding cubic Bézier rails of the interference pattern. The
+  // filaments run between rails, crossing over at different phase nodes.
+  const rails = [
+    [0, 37, 40, 60, 63, 109, 88, 109, 122, 109, 161, 21, 236, 21,
+      319, 21, 319, 114, 433, 109, 461, 112, 487, 178, 542, 175,
+      595, 173, 602, 83, 665, 108, 702, 126, 751, 201, 830, 108],
+    [0, 168, 44, 142, 60, 108, 88, 109, 122, 107, 162, 183, 258, 179,
+      349, 175, 371, 106, 433, 109, 462, 107, 482, 13, 547, 13,
+      614, 13, 633, 106, 665, 108, 719, 109, 697, 11, 830, 108],
+    [0, 68, 40, 62, 80, 109, 101, 109, 137, 109, 140, 143, 179, 143,
+      245, 143, 266, 34, 341, 34, 412, 34, 393, 108, 445, 109,
+      503, 109, 593, 172, 668, 108, 727, 56, 755, 34, 830, 108],
+    [0, 126, 52, 145, 62, 107, 92, 108, 125, 107, 123, 66, 171, 66,
+      253, 66, 286, 138, 364, 134, 422, 131, 440, 104, 479, 86,
+      564, 46, 596, 111, 621, 110, 684, 109, 668, -77, 830, 108]
+  ];
+  const colors = [
+    [[0, "#0099ff00"], [.08, "#00dfff"], [.24, "#00afff"], [.34, "#4b1bff"],
+      [.45, "#a329ffbf"], [.53, "#dc35ff"], [.6, "#461eff"], [.68, "#00acff"],
+      [.74, "#00faff"], [.81, "#ce34ff"], [.94, "#00ffbc"], [1, "#00ffbd00"]],
+    [[0, "#0099ff00"], [.09, "#00dbff"], [.24, "#243aff"], [.33, "#00ff9d"],
+      [.4, "#5bffec95"], [.48, "#8859ff66"], [.55, "#ff00c3"], [.63, "#ff009f"],
+      [.71, "#ff858a68"], [.81, "#dc35ff90"], [.9, "#fd29ef"], [1, "#8531ff00"]],
+    [[0, "#409aff00"], [.17, "#477aff"], [.29, "#00c9f7"], [.38, "#bc50ff"],
+      [.5, "#b041ff"], [.67, "#65c3ff"], [.81, "#cb31ff"], [.9, "#fc2fef"], [1, "#f532ff00"]],
+    [[0, "#477fff00"], [.21, "#1aabff"], [.34, "#7756ff"], [.48, "#9a61d3"],
+      [.58, "#ff2599"], [.71, "#50c1f1"], [.83, "#00ffd0"], [1, "#00ffbb00"]]
+  ];
+
+  function layer() {
+    const canvas = document.createElement("canvas");
+    canvas.width = scope.width;
+    canvas.height = scope.height;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(canvas.width / width, canvas.height / height);
+    return ctx;
+  }
+
+  function filament(index, fraction) {
+    const start = rails[index], end = rails[index ^ 1];
+    const path = new Path2D();
+    const coordinates = start.map((v, n) => v + (end[n] - v) * fraction);
+    path.moveTo(coordinates[0], coordinates[1]);
+    for (let i = 2; i < coordinates.length; i += 6) {
+      path.bezierCurveTo(...coordinates.slice(i, i + 6));
+    }
+    return path;
+  }
+
+  function light(ctx, x, y, radius, color) {
+    ctx.fillStyle = ramp(ctx.createRadialGradient(x, y, 0, x, y, radius), [
+      [0, "#ffffffed"], [.14, color], [.45, color + "66"], [1, color + "00"]
+    ]);
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  function voiceLayer(index) {
+    const ctx = layer();
+    const spectrum = ramp(ctx.createLinearGradient(0, 0, width, 0), colors[index]);
+    const shine = ramp(ctx.createLinearGradient(0, 0, width, 0), [
+      [0, "#fff0"], [.07, "#fff4"], [.105, "#fff"], [.16, "#fff"],
+      [.25, index ? "#fffa" : "#fff"], [.32, "#fff3"], [.42, "#fff2"],
+      [.53, "#fff"], [.6, "#fff"], [.67, "#fff3"], [.74, index ? "#fff3" : "#fffc"],
+      [.8, "#fff"], [.9, index ? "#fffa" : "#fff2"], [1, "#fff0"]
+    ]);
+    const lead = index < 2;
+    const count = lead ? 12 : 8;
+    // Build translucent bands beneath the sharp threads. The glow is
+    // built once per resize, never blurred in the animation loop.
+    for (let i = count - 1; i >= 0; i--) {
+      const t = i / count;
+      const path = filament(index, t * .5);
+      const strength = (lead ? 1 : .83) * (1 - .65 * t);
+      ctx.strokeStyle = spectrum;
+      for (const [size, opacity] of [[30, .023], [17, .062], [9, .12], [5, .19], [i ? 1.7 : 2.6, 1]]) {
+        ctx.globalAlpha = opacity * strength;
+        ctx.lineWidth = size;
+        ctx.stroke(path);
+      }
+      ctx.strokeStyle = shine;
+      ctx.lineWidth = i ? 1.5 : 2.05;
+      ctx.globalAlpha = strength * (i < 3 ? 1 : .78);
+      ctx.stroke(path);
+    }
+    return ctx.canvas;
+  }
+
+  function timeScale() {
+    const ctx = layer();
+    for (let i = 0; i <= 48; i++) {
+      const x = 12 + (width - 24) * i / 48;
+      if (i % 6 === 0) {
+        ctx.shadowColor = ["#01b8ff", "#7550ff", "#00ffb2", "#ff4acd"][i / 6 % 4];
+        ctx.shadowBlur = 7 * scope.width / width;
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(x - 1.25, 178, 2.5, 18);
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = "#ffffffcb";
+        ctx.fillRect(x - .8, 188, 1.6, 8);
+      }
+    }
+    light(ctx, 88, 109, 18, "#b0ffff");
+    light(ctx, 433, 109, 23, "#f69eff");
+    light(ctx, 665, 108, 13, "#fd96ff");
+    return ctx.canvas;
+  }
+
+  let layers = [], ticks, progress = -1, levels = [];
+  function draw(position = -1, hits = []) {
+    progress = position;
+    levels = hits;
+    if (!ticks) return;
+    const live = position >= 0 && !reduced.matches;
+    const x = position < 0 ? 433 : 12 + (width - 24) * position;
+    const phase = live ? position * Math.PI * 2 : 0;
+    const decay = live ? Math.exp(-2 * (position * 16 % 1)) : 0;
+    let pulse = 0;
+    screen.clearRect(0, 0, width, height);
+    for (let i = 3; i >= 0; i--) {
+      const hit = decay * Math.min(1, hits[i] || 0);
+      pulse = Math.max(pulse, hit);
+      const rise = (live ? Math.sin(phase + i * 1.8) * .042 : 0) + hit * .07;
+      screen.globalAlpha = .96 + hit * .04;
+      screen.drawImage(layers[i], 0, -axis * rise, width, height * (1 + rise));
+    }
+    screen.globalAlpha = 1;
+    screen.drawImage(ticks, 0, 0, width, height);
+    const beam = ramp(screen.createLinearGradient(x - 10, 0, x + 10, 0), [
+      [0, "#5136ff00"], [.48, "#916bffad"], [.52, "#916bffad"], [1, "#5136ff00"]
+    ]);
+    screen.fillStyle = beam;
+    screen.fillRect(x - 10, 11, 20, 185);
+    screen.fillStyle = "#fff";
+    screen.fillRect(x - 1, 11, 2, 185);
+    light(screen, x, 11, 13, "#9191ff");
+    light(screen, x, axis, 17 + 10 * pulse, "#ddbaff");
+    screen.fillStyle = "#fff";
+    screen.beginPath();
+    screen.arc(x, axis, 6.2, 0, 2 * Math.PI);
+    screen.fill();
+  }
+
+  function resize() {
+    const ratio = Math.min(3, devicePixelRatio || 1);
+    for (const canvas of [scope, plate]) {
+      const w = Math.round(canvas.clientWidth * ratio);
+      const h = Math.round(canvas.clientHeight * ratio);
+      if (!w || !h || (w === canvas.width && h === canvas.height && ticks)) continue;
+      canvas.width = w;
+      canvas.height = h;
+      if (canvas === plate) brushMetal();
+      else {
+        screen.setTransform(w / width, 0, 0, h / height, 0, 0);
+        layers = colors.map((_, i) => voiceLayer(i));
+        ticks = timeScale();
+        draw(progress, levels);
+      }
+    }
+  }
+
+  const observer = new ResizeObserver(resize);
+  observer.observe(scope);
+  observer.observe(plate);
+  window.addEventListener("resize", resize);
+  globalThis.LiquidLight = { draw };
+  resize();
+})();
+</script>
+<script>
+"use strict";
+
+// A dial stays a native slider for assistive technology. The plotted curves,
+// illuminated graduations and engraved metal face share the same value.
+function makeDial(parent, definition) {
+  const { label, name = label, min, max, home, read, write, format, color, plot } = definition;
+  const knob = document.createElement("label");
+  knob.className = "knob";
+  knob.style.setProperty("--light", color);
+  const marks = Array.from({ length: 39 }, (_, i) =>
+    '<path transform="rotate(' + (-134 + i * 268 / 38) + ' 50 50)" d="M50 0V7"/>'
+  ).join("");
+  knob.innerHTML = `
+    <span class="tag">${label}</span>
+    ${plot ? '<svg class="plot" viewBox="0 0 120 44" aria-hidden="true"><path/></svg>' : ""}
+    <span class="dial">
+      <svg class="ticks" viewBox="0 0 100 100" aria-hidden="true">${marks}</svg>
+      <span class="bezel" aria-hidden="true"><span class="spun"></span></span>
+      <span class="knob-value" aria-hidden="true"></span>
+      <input type="range" aria-label="${name}" min="${min}" max="${max}">
+    </span>`;
+  parent.append(knob);
+  const input = knob.querySelector("input");
+  const value = knob.querySelector(".knob-value");
+  const ticks = knob.querySelector(".ticks").children;
+  const curve = knob.querySelector(".plot path");
+  let last, start, initial, edited;
+  function adjust(next, save) {
+    if (next === read()) return;
+    if (save) remember();
+    write(next);
+    edited = true;
+    refresh();
+  }
+  input.onpointerdown = event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    event.preventDefault();
+    input.focus({ preventScroll: true });
+    input.setPointerCapture(event.pointerId);
+    initial = read();
+    start = event.clientY;
+    edited = false;
+  };
+  input.onpointermove = event => {
+    if (!input.hasPointerCapture(event.pointerId) || initial === undefined) return;
+    const delta = Math.round((start - event.clientY) * (max - min) / 150);
+    adjust(clamp(initial + delta, min, max), !edited);
+  };
+  input.onlostpointercapture = () => { initial = undefined; };
+  input.ondblclick = () => adjust(home, true);
+  input.oninput = () => adjust(input.valueAsNumber, true);
+  return () => {
+    const current = read();
+    if (current === last) return;
+    last = current;
+    const text = format(current);
+    value.textContent = text;
+    input.value = current;
+    input.setAttribute("aria-valuetext", text);
+    input.title = name + " · " + text;
+    const fraction = (current - min) / (max - min);
+    for (let i = 0; i < ticks.length; i++) {
+      ticks[i].classList.toggle("lit", i < Math.round(fraction * ticks.length));
+    }
+    if (curve) curve.setAttribute("d", plot(fraction));
+  };
+}
+
+const dialColors = ["#16bfff", "#1bfc9a", "#0084ff", "#dc55ff", "#02ffb5", "#ff0097", "#00f694", "#bd40ff"];
+function graph(fn) {
+  return Array.from({ length: 101 }, (_, i) =>
+    (i ? "L" : "M") + (i * 1.18 + 1).toFixed(1) + " " + fn(i / 100).toFixed(2)
+  ).join("");
+}
+const plots = {
+  tune: p => graph(x => 22 + 14 * Math.cos(x * Math.PI * (3 + p * 6))),
+  decay: p => "M1 41V3" + graph(x => 39 - 36 * Math.exp(-x * (9 - p * 6.8))),
+  cutoff: p => graph(x => 6 + 32 / (1 + Math.exp(-14 * (x - .16 - .58 * p)))),
+  res: p => graph(x => 39 - (23 + 14 * p) / (1 + ((x - .5) * (9 + p * 16)) ** 2)),
+  time: p => {
+    const spacing = 14 + p * 30;
+    let path = "";
+    for (let i = 0; i * spacing <= 109; i++) {
+      const x = 5 + i * spacing, y = 38 - 32 * .72 ** i;
+      path += `M${x} 40V${y}m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0`;
+    }
+    return path;
+  },
+  feedback: p => Array.from({length: 8}, (_, i) =>
+    `M${4 + i * 15.5} 40v-${36 * (.55 + .4 * p) ** i}`).join(""),
+  drive: p => graph(x => 22 - 17 * Math.tanh((x - .5) * (3 + p * 10))),
+  mix: p => [1, -1].map(n => graph(x => 22 + n * 15 * Math.cos(Math.PI * (x - .1 * p)))).join(""),
+  gain: p => `M1 38L118 ${37 - 33 * p}`,
+  swing: p => `M1 39V7H4V39H${52 + 40 * p}V12h3V39H116V7h3V39`
+};
+
+// Build descriptions when switching banks. Callbacks resolve the current
+// state object at edit time so switching presets or undoing never leaves a stale dial.
+function dialDefinitions(bank) {
+  const percent = v => v + "%";
+  const pitch = v => (v > 0 ? "+" : "") + v;
+  const setting = (key, label, min, max, home, format = percent, name = label) => ({
+    name, label, min, max, home, format, plot: plots[key],
+    read: () => sound[key],
+    write: n => sound[key] = n
+  });
+  const drive = setting("drive", "Drive", 0, 100, 30);
+  const mix = setting("mix", "Mix", 0, 100, 0, percent, "Delay mix");
+  const delay = setting("time", "Time", 50, 1000, 250, v => v + "ms", "Delay time");
+  const feedback = setting("feedback", "Fdbk", 0, 85, 36, percent, "Feedback");
+  const swing = { label: "Swing", min: 0, max: 40, home: 8, format: percent, plot: plots.swing,
+    read: () => pattern.swing, write: n => pattern.swing = n };
+  const tracks = (key, title, params) => voices.map((voice, index) => ({
+    ...params, label: voice, name: voice + " " + title,
+    read: () => sound[key][index], write: n => sound[key][index] = n
+  }));
+  if (bank === "mod") return [
+    ...tracks("pitch", "pitch", {min: -12, max: 12, home: 0, plot: plots.tune, format: pitch}),
+    ...tracks("length", "decay", {min: 25, max: 200, home: 100, plot: plots.decay, format: percent})
+  ];
+  if (bank === "mix") return [
+    ...tracks("gain", "volume", {min: 0, max: 100, home: 100, plot: plots.gain, format: percent}),
+    swing, feedback, drive, mix
+  ];
+  return [
+    setting("tune", "Tune", -12, 12, 0, pitch),
+    setting("decay", "Decay", 25, 200, 100),
+    setting("cutoff", "Cutoff", 0, 100, 100, n => {
+      const hz = cutoffHz(n);
+      return hz < 1000 ? hz + "Hz" : +(hz / 1000).toFixed(1) + "k";
+    }),
+    setting("res", "Res", 0, 100, 0, percent, "Resonance"),
+    delay, feedback, drive, mix
+  ];
+}
+</script>
+<script>
+"use strict";
+
 const $ = selector => document.querySelector(selector);
 const voices = ["Kick", "Snare", "Hat", "Metal"];
+const instruments = ["Sub 09", "Alloy", "Foil", "Pipe 4"];
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const twoDigits = n => String(n).padStart(2, "0");
+const cutoffHz = n => Math.round(100 * 200 ** (n / 100));
 let pattern = loadPattern(0);
-let muted = [false, false, false, false];
-let drive = 30;
+let muted = voices.map(() => false);
+let solo = voices.map(() => false);
 let volume = 65;
-const historyStack = [];
+let sound = {
+  tune: 0, decay: 100, cutoff: 100, res: 0, time: 250, feedback: 36, drive: 30, mix: 0,
+  pitch: [0, 0, 0, 0], length: [100, 100, 100, 100], gain: [100, 100, 100, 100],
+  lastFilter: [55, 25], lastDrive: 30, lastMix: 25
+};
 
+function settings() {
+  return {
+    tune: sound.tune, decay: sound.decay, cutoff: cutoffHz(sound.cutoff), res: sound.res,
+    time: sound.time / 1000, feedback: sound.feedback, mix: sound.mix,
+    pitchOffsets: sound.pitch, decayScales: sound.length.map(n => n / 100),
+    gains: sound.gain.map(n => n / 100)
+  };
+}
+function silenced(i) {
+  return muted[i] || (solo.some(Boolean) && !solo[i]);
+}
+let messageTimer;
+function message(text, duration = 2500) {
+  $("#status").textContent = text;
+  clearTimeout(messageTimer);
+  if (duration) messageTimer = setTimeout(() => $("#status").textContent = "", duration);
+}
+
+const historyStack = [];
 function remember() {
-  historyStack.push(structuredClone({ pattern, muted, drive, volume }));
+  historyStack.push(structuredClone({ pattern, muted, solo, sound, volume }));
   if (historyStack.length > 64) historyStack.shift();
   $("#undo").disabled = false;
 }
-function loadPreset(index) {
+function edit(change) {
   remember();
-  pattern = loadPattern(index);
-  muted.fill(false);
+  change();
   refresh();
+}
+function loadPreset(index) {
+  edit(() => {
+    pattern = loadPattern(index);
+    muted.fill(false);
+    solo.fill(false);
+  });
 }
 $("#undo").onclick = () => {
   if (!historyStack.length) return;
-  ({ pattern, muted, drive, volume } = historyStack.pop());
+  ({ pattern, muted, solo, sound, volume } = historyStack.pop());
   $("#undo").disabled = !historyStack.length;
   refresh();
 };
 $("#reset").onclick = () => loadPreset(pattern.index);
-$("#clear").onclick = () => {
-  remember();
+$("#clear").onclick = () => edit(() => {
   pattern.rows.forEach(row => row.fill(false));
-  refresh();
-};
+  pattern.velocities.forEach(row => row.fill(100));
+});
 presets.forEach((preset, i) => $("#preset").add(new Option(preset.name, i)));
 $("#preset").onchange = event => loadPreset(Number(event.target.value));
+$("#previous").onclick = () => loadPreset((pattern.index + presets.length - 1) % presets.length);
+$("#next").onclick = () => loadPreset((pattern.index + 1) % presets.length);
 $("#help").onclick = () => $("dialog").showModal();
 
-function setTempo(value) {
-  const bpm = clamp(Math.round(value || pattern.bpm), 60, 200);
-  if (bpm !== pattern.bpm) {
-    remember();
-    pattern.bpm = bpm;
-  }
-  refresh();
+function setNumber(key, value, min, max) {
+  if (!Number.isFinite(value)) return refresh();
+  const n = clamp(Math.round(value), min, max);
+  if (pattern[key] === n) return refresh();
+  edit(() => pattern[key] = n);
 }
-$("#bpm").onchange = event => setTempo(event.target.valueAsNumber);
-$("#bpm").onkeydown = event => {
-  if (event.key === "Enter") event.target.blur();
-};
-$("#faster").onclick = () => setTempo(pattern.bpm + 1);
-$("#slower").onclick = () => setTempo(pattern.bpm - 1);
+for (const key of ["bpm", "swing"]) {
+  const input = $("#" + key);
+  input.onchange = () => setNumber(key, input.valueAsNumber, +input.min, +input.max);
+  input.onkeydown = event => {
+    if (event.key === "Enter") input.blur();
+  };
+  input.onfocus = () => input.select();
+}
+$("#faster").onclick = () => setNumber("bpm", pattern.bpm + 1, 60, 200);
+$("#slower").onclick = () => setNumber("bpm", pattern.bpm - 1, 60, 200);
 
-// Send hit times to the audio clock in advance. Use animation frames only for paint.
+// Filter, echo and drive can each be bypassed without losing their last settings.
+const filterActive = () => sound.cutoff !== 100 || sound.res !== 0;
+$("#filter").onclick = () => edit(() => {
+  const enabled = filterActive();
+  if (enabled) sound.lastFilter = [sound.cutoff, sound.res];
+  [sound.cutoff, sound.res] = enabled ? [100, 0] : sound.lastFilter;
+});
+for (const [button, field, memory] of [["#delay", "mix", "lastMix"], ["#fx", "drive", "lastDrive"]]) {
+  $(button).onclick = () => edit(() => {
+    if (sound[field]) {
+      sound[memory] = sound[field];
+      sound[field] = 0;
+    } else sound[field] = sound[memory];
+  });
+}
+const drawLevel = makeDial($("#master"), {
+  label: "Level", min: 0, max: 100, home: 65, color: "#4dffdd",
+  read: () => volume, write: n => volume = n, format: n => n + "%"
+});
+let knobs = [];
+const banks = document.querySelectorAll("[data-bank]");
+function setBank(bank) {
+  banks.forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.bank === bank));
+  $("#knobs").replaceChildren();
+  knobs = dialDefinitions(bank).map((d, i) =>
+    makeDial($("#knobs"), { ...d, color: dialColors[bank === "mod" ? i % 4 : i] }));
+  knobs.forEach(draw => draw());
+}
+banks.forEach(btn => btn.onclick = () => {
+  setBank(btn.dataset.bank);
+  if (btn.dataset.bank === "mod") message("Pitch on the left · Decay on the right");
+});
+setBank("sound");
+
+// The audio clock queues hits ahead of playback. Paint the corresponding
+// visual pulse only when its scheduled time actually arrives.
 let context, kit, timer, animation, nextTime, nextStep;
-let playing = false;
+let playing = false, starting = false, generation = 0;
 let queue = [];
+function syncSound() {
+  if (!kit) return;
+  kit.setDrive(sound.drive);
+  kit.setVolume(volume);
+  kit.setSound(settings());
+}
 async function wakeAudio() {
   context ??= new AudioContext();
   if (context.state !== "running") await context.resume();
   if (!kit) {
     kit = new HexonxonxKit(context);
-    kit.setDrive(drive);
-    kit.setVolume(volume);
+    syncSound();
   }
 }
 function schedule() {
   const now = context.currentTime;
   if (nextTime < now - 0.1) nextTime = now + 0.01;
   while (nextTime < now + 0.09) {
-    pattern.rows.forEach((row, i) => {
-      if (row[nextStep] && !muted[i]) kit.hit(i, nextTime);
+    const levels = pattern.rows.map((row, i) => {
+      if (!row[nextStep] || silenced(i)) return 0;
+      const velocity = pattern.velocities[i][nextStep] / 127;
+      kit.hit(i, nextTime, velocity);
+      return velocity * sound.gain[i] / 100;
     });
     const duration = stepSeconds(nextStep, pattern.bpm, pattern.swing);
-    queue.push({ step: nextStep, time: nextTime, duration });
+    queue.push({ step: nextStep, time: nextTime, duration, levels });
     nextTime += duration;
     nextStep = (nextStep + 1) % 16;
   }
@@ -819,110 +1482,57 @@ function animate() {
   const now = context.currentTime;
   while (queue.length > 1 && queue[1].time <= now) queue.shift();
   if (queue.length && now >= queue[0].time) {
-    const { time, step, duration } = queue[0];
+    const { time, step, duration, levels } = queue[0];
     highlight(step);
-    const barTime = Math.floor(step / 2) / 8 + (step % 2 ? (1 + pattern.swing / 100) / 16 : 0);
-    paint(barTime + Math.min(now - time, duration) * pattern.bpm / 240);
+    const phase = Math.min(1, (now - time) / duration);
+    LiquidLight.draw((step + phase) / 16, levels.map(v => v * (1 - phase)));
   }
   animation = requestAnimationFrame(animate);
 }
 function stopTransport() {
-  playing = false;
+  generation++;
+  starting = playing = false;
   clearInterval(timer);
   cancelAnimationFrame(animation);
   queue = [];
   kit?.dispose();
   kit = null;
   highlight(-1);
-  paint();
-  $("#play").setAttribute("aria-label", "Play");
-  $("#play span").textContent = "Play";
-  $("#play path").setAttribute("d", "M6 3 21 12 6 21z");
-  $("#mode").textContent = "Ready";
+  LiquidLight.draw(-1);
+  $("#play").setAttribute("aria-pressed", "false");
 }
-async function playOrStop() {
-  if (playing) return stopTransport();
+async function startTransport() {
+  if (playing || starting) return;
+  const request = ++generation;
+  starting = true;
   try {
     await wakeAudio();
-    if (playing) return;
+    if (request !== generation) return;
+    starting = false;
     playing = true;
     nextStep = 0;
     nextTime = context.currentTime + 0.04;
     schedule();
     timer = setInterval(schedule, 25);
     animate();
-    $("#play").setAttribute("aria-label", "Stop");
-    $("#play span").textContent = "Stop";
-    $("#play path").setAttribute("d", "M5 5H19V19H5Z");
-    $("#mode").textContent = "Playing";
+    $("#play").setAttribute("aria-pressed", "true");
   } catch {
     stopTransport();
-    message("Audio unavailable. Try opening Hexonxonx directly in a modern browser.");
+    message("Audio unavailable. Try opening HEXONXONX in a modern browser.");
   }
 }
-$("#play").onclick = playOrStop;
+$("#play").onclick = startTransport;
+$("#stop").onclick = stopTransport;
 window.addEventListener("pagehide", stopTransport);
 
-// The trace is the same one-bar render used for the WAV download.
-const scope = $("#scope");
-const pen = scope.getContext("2d");
-let peaks = [], renderTimer, revision = 0;
-function updateWave() {
-  const version = ++revision;
-  clearTimeout(renderTimer);
-  renderTimer = setTimeout(async () => {
-    try {
-      const buffer = await renderBar(pattern, muted, drive, volume);
-      if (version !== revision) return;
-      const data = buffer.getChannelData(0);
-      const columns = Math.max(1, Math.round(scope.clientWidth / 2));
-      peaks = Array.from({ length: columns }, (_, n) => {
-        let peak = 0;
-        for (let j = Math.floor(n * data.length / columns); j < (n + 1) * data.length / columns; j++) {
-          peak = Math.max(peak, Math.abs(data[j]));
-        }
-        return peak;
-      });
-      paint();
-    } catch {
-      $("#mode").textContent = "No preview";
-    }
-  }, 90);
-}
-function paint(progress = -1) {
-  const w = scope.clientWidth, h = scope.clientHeight;
-  const center = Math.floor(h / 2 + 12);
-  pen.clearRect(0, 0, w, h);
-  peaks.forEach((peak, n) => {
-    const height = Math.max(.6, (h - 32) * .5 * Math.sqrt(peak));
-    pen.fillStyle = n / peaks.length < progress ? "#ffb680" : "#ff7037";
-    pen.fillRect(n * w / peaks.length, center - height, 1.5, 2 * height);
-  });
-  if (progress >= 0) {
-    pen.fillStyle = "#ffdfb9";
-    pen.fillRect(progress * w, 26, 1.5, h - 32);
-  }
-}
-new ResizeObserver(() => {
-  const ratio = window.devicePixelRatio || 1;
-  scope.width = scope.clientWidth * ratio;
-  scope.height = scope.clientHeight * ratio;
-  pen.setTransform(ratio, 0, 0, ratio, 0, 0);
-  updateWave();
-}).observe(scope);
-
-let messageTimer;
-function message(text) {
-  $("#status").textContent = text;
-  clearTimeout(messageTimer);
-  messageTimer = setTimeout(() => $("#status").textContent = "", 5000);
-}
 $("#export").onclick = async () => {
   const name = presets[pattern.index].name.toLowerCase().replaceAll(" ", "-");
   const filename = `hexonxonx-${name}-${pattern.bpm}bpm.wav`;
   $("#export").disabled = true;
+  message("Rendering WAV…", 0);
   try {
-    const wave = encodeWave(await renderBar(pattern, muted, drive, volume));
+    const silent = voices.map((_, i) => silenced(i));
+    const wave = encodeWave(await renderBar(pattern, silent, sound.drive, volume, settings()));
     const link = document.createElement("a");
     link.href = URL.createObjectURL(wave);
     link.download = filename;
@@ -930,7 +1540,7 @@ $("#export").onclick = async () => {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-    message(`Created ${filename}`);
+    message("Created " + filename);
   } catch {
     message("Could not render WAV in this browser.");
   } finally {
@@ -938,63 +1548,7 @@ $("#export").onclick = async () => {
   }
 };
 
-// Each dial is a native range control for keyboard users plus a vertical drag.
-function knob(label, max, get, set) {
-  const control = document.createElement("label");
-  control.className = "knob";
-  control.innerHTML = `
-    <span class="tag">${label}</span>
-    <span class="dial">
-      <svg viewBox="0 0 80 80" aria-hidden="true">
-        <circle cx="40" cy="40" r="36" pathLength="100" stroke-dasharray="75 100"/>
-        <circle class="arc" cx="40" cy="40" r="36" pathLength="100"/>
-      </svg>
-      <span class="pointer"></span>
-      <input aria-label="${label}" type="range" min="0" max="${max}">
-    </span>
-    <span class="knob-value"></span>`;
-  $("#knobs").append(control);
-  const input = control.querySelector("input");
-  let origin, initial, changed;
-  input.onpointerdown = event => {
-    event.preventDefault();
-    input.focus({ preventScroll: true });
-    input.setPointerCapture(event.pointerId);
-    origin = event.clientY;
-    initial = get();
-    changed = false;
-  };
-  input.onpointermove = event => {
-    if (!input.hasPointerCapture(event.pointerId)) return;
-    const next = clamp(initial + Math.round((origin - event.clientY) * max / 130), 0, max);
-    if (next === get()) return;
-    if (!changed) remember();
-    changed = true;
-    set(next);
-    refresh();
-  };
-  input.oninput = () => {
-    if (input.valueAsNumber === get()) return;
-    remember();
-    set(input.valueAsNumber);
-    refresh();
-  };
-  return () => {
-    const fraction = get() / max;
-    input.value = get();
-    input.setAttribute("aria-valuetext", get() + "%");
-    control.querySelector(".pointer").style.transform = `rotate(${270 * fraction - 135}deg)`;
-    control.querySelector(".arc").setAttribute("stroke-dasharray", `${75 * fraction} 100`);
-    control.querySelector(".knob-value").textContent = get() + "%";
-  };
-}
-const knobs = [
-  knob("Swing", 40, () => pattern.swing, n => pattern.swing = n),
-  knob("Drive", 100, () => drive, n => drive = n),
-  knob("Level", 100, () => volume, n => volume = n)
-];
-
-// Build the grid once, then only change its state so keyboard focus is stable.
+// Keep the four quarter-note groups intact when a narrow display wraps a track.
 function makeSteps(lane, makeCell) {
   return Array.from({ length: 16 }, (_, step) => {
     if (step % 4 === 0) {
@@ -1007,353 +1561,185 @@ function makeSteps(lane, makeCell) {
     return cell;
   });
 }
-function toggleMute(track) {
-  remember();
-  muted[track] = !muted[track];
-  refresh();
-}
-function rotateTrack(track, rotate) {
-  remember();
-  pattern.rows[track] = rotate(pattern.rows[track]);
-  refresh();
-}
 const ruler = makeSteps($("#ruler"), step => {
   const label = document.createElement("span");
   label.textContent = twoDigits(step + 1);
   return label;
 });
+
+// Separate short taps from velocity drags, including a drag past a limit.
+// A pointer gesture has one history entry regardless of how many events fire.
+function bindPad(pad, track, step) {
+  const active = () => pattern.rows[track][step];
+  const velocity = () => pattern.velocities[track][step];
+  let start, initial, dragged = false, changed = false;
+  function adjust(value, save) {
+    const n = clamp(value, 1, 127);
+    if (n === velocity()) return;
+    if (save) remember();
+    pattern.velocities[track][step] = n;
+    changed = true;
+    drawPad(pad, track, step);
+    message(voices[track] + " " + twoDigits(step + 1) + " · Velocity " + n, 900);
+  }
+  pad.onpointerdown = event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    dragged = changed = false;
+    if (!active()) return;
+    start = event.clientY;
+    initial = velocity();
+    pad.setPointerCapture(event.pointerId);
+  };
+  pad.onpointermove = event => {
+    if (!pad.hasPointerCapture(event.pointerId) || start === undefined) return;
+    const delta = Math.round(start - event.clientY);
+    if (!dragged && Math.abs(delta) < 4) return;
+    dragged = true;
+    adjust(initial + delta, !changed);
+  };
+  pad.onlostpointercapture = () => { start = undefined; };
+  pad.onclick = event => {
+    if (event.detail && dragged) return;
+    edit(() => pattern.rows[track] = toggleStep(pattern.rows[track], step));
+  };
+  pad.onkeydown = event => {
+    if (event.shiftKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      event.preventDefault();
+      if (active()) adjust(velocity() + (event.key === "ArrowUp" ? 1 : -1), true);
+      return;
+    }
+    const arrows = {ArrowLeft: [0,-1], ArrowRight: [0,1], ArrowUp: [-1,0], ArrowDown: [1,0]};
+    const delta = arrows[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    lanes[(track + delta[0] + 4) % 4].pads[(step + delta[1] + 16) % 16].focus();
+  };
+}
+function drawPad(pad, track, step) {
+  const hit = pattern.rows[track][step];
+  const velocity = pattern.velocities[track][step];
+  const strength = velocity / 127;
+  pad.classList.toggle("on", hit);
+  pad.setAttribute("aria-pressed", hit);
+  const name = voices[track] + " step " + (step + 1);
+  pad.setAttribute("aria-label", hit ? name + ", velocity " + velocity : name);
+  pad.title = hit ? name + " · Velocity " + velocity + " · Drag vertically or use Shift + ↑ / ↓" : name;
+  pad.style.setProperty("--amplitude", .16 + .84 * strength);
+  pad.style.setProperty("--power", .36 + .64 * strength);
+}
+
+// The large voice print and each miniature share one vector fingerprint.
+function pulsePath(track, count) {
+  const shapes = [
+    [0, .6, 1, .88, .64, .47, .35, .26, .22, .18, .15, .13, .1, .08, .05],
+    [.1, .27, .47, .34, .73, .92, .62, 1, .63, .8, .49, .44, .68, .2, .13],
+    [.26, .5, .82, .52, .76, 1, .55, .89, .6, .75, .45, .52, .44, .3, .14],
+    [1, .89, .59, .46, .57, .4, .3, .38, .34, .26, .17, .2, .13, .1, .05]
+  ];
+  const shape = shapes[track];
+  let path = "M1 25H99";
+  for (let i = 0; i < count; i++) {
+    const index = i * (shape.length - 1) / (count - 1);
+    const n = Math.floor(index);
+    const height = 23 * (shape[n] + ((shape[n + 1] ?? 0) - shape[n]) * (index - n));
+    path += `M${(8 + 84 * i / (count - 1)).toFixed(1)} ${(25 - height).toFixed(1)}V${(25 + height).toFixed(1)}`;
+  }
+  return path;
+}
+function toggleMute(track) {
+  edit(() => {
+    muted[track] = !muted[track];
+    if (muted[track]) solo[track] = false;
+  });
+}
 const lanes = voices.map((name, track) => {
   const lane = document.createElement("div");
   lane.className = "lane";
+  lane.style.setProperty("--light", ["#00cfff", "#ff158e", "#0aff92", "#874dff"][track]);
   lane.innerHTML = `<div class="voice">
     <button class="trigger" aria-label="Audition ${name}" title="Audition ${name}">
-      <svg aria-hidden="true"><use href="#${name.toLowerCase()}"/></svg>${name}
+      <svg aria-hidden="true" viewBox="0 0 100 50"><path d="${pulsePath(track, 20)}"/></svg>
+      <span>${name}<small>${instruments[track]}</small></span>
     </button>
-    <button class="rotate rotate-left" aria-label="Rotate ${name} left one step"
-            title="Rotate ${name} left one step">−1</button>
-    <button class="rotate rotate-right" aria-label="Rotate ${name} right one step"
-            title="Rotate ${name} right one step">+1</button>
-    <button class="mute" aria-label="Mute ${name}" title="Mute ${name} (${track + 1})">
-      <svg class="icon" aria-hidden="true"><use href="#speaker"/></svg>
-    </button></div>`;
+    <button class="rotate rotate-left" aria-label="Rotate ${name} left one step" title="Rotate ${name} left one step">
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3 7 10 14 17"/></svg>
+    </button>
+    <button class="rotate rotate-right" aria-label="Rotate ${name} right one step" title="Rotate ${name} right one step">
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3 13 10 6 17"/></svg>
+    </button>
+    <button class="mute" aria-label="Mute ${name}" title="Mute ${name} (${track + 1})">M</button>
+    <button class="solo" aria-label="Solo ${name}" title="Solo ${name}">S</button>
+  </div>`;
   $("#tracks").append(lane);
-  lane.querySelector(".rotate-left").onclick = () => rotateTrack(track, rotateLeft);
-  lane.querySelector(".rotate-right").onclick = () => rotateTrack(track, rotateRight);
+  lane.querySelector(".rotate-left").onclick = () => edit(() => shiftVoice(pattern, track, rotateLeft));
+  lane.querySelector(".rotate-right").onclick = () => edit(() => shiftVoice(pattern, track, rotateRight));
   lane.querySelector(".mute").onclick = () => toggleMute(track);
+  lane.querySelector(".solo").onclick = () => edit(() => {
+    solo[track] = !solo[track];
+    if (solo[track]) muted[track] = false;
+  });
   lane.querySelector(".trigger").onclick = async () => {
     try {
       await wakeAudio();
       kit.hit(track, context.currentTime);
-    } catch { message("This browser could not start audio."); }
+    } catch { message("Unable to audition audio."); }
   };
+  const fingerprint = pulsePath(track, 14);
   const pads = makeSteps(lane, step => {
     const pad = document.createElement("button");
     pad.className = "pad";
-    pad.setAttribute("aria-label", name + " step " + (step + 1));
-    pad.onclick = () => {
-      remember();
-      pattern.rows[track] = toggleStep(pattern.rows[track], step);
-      refresh();
-    };
-    pad.onkeydown = event => {
-      const arrows = { ArrowLeft: [0,-1], ArrowRight: [0,1], ArrowUp: [-1,0], ArrowDown: [1,0] };
-      const delta = arrows[event.key];
-      if (!delta) return;
-      event.preventDefault();
-      lanes[(track + delta[0] + 4) % 4].pads[(step + delta[1] + 16) % 16].focus();
-    };
+    pad.innerHTML = `<svg class="hex" aria-hidden="true" viewBox="0 0 68 76" preserveAspectRatio="none">
+      <path class="score" d="M34 1 66.5 19.5V56.5L34 75 1.5 56.5V19.5Z"/>
+      <path class="etched" d="M34 2 65.5 20V56L34 74 2.5 56V20Z"/>
+      <path class="diodes" d="M34 5.5 62.5 22V54L34 70.5 5.5 54V22Z"/>
+      <path class="rest" d="M28 38H40"/>
+      <g class="hit">
+        <g transform="translate(13 24) scale(.42)"><path class="pulse" d="${fingerprint}"/></g>
+        <path class="underline" d="M23 56H45"/>
+      </g></svg>`;
+    bindPad(pad, track, step);
     return pad;
   });
   return { lane, pads };
 });
+
 function refresh() {
   $("#preset").value = pattern.index;
+  $("#preset").classList.toggle("long", presets[pattern.index].name.length > 9);
   $("#bpm").value = pattern.bpm;
+  $("#swing").value = pattern.swing;
+  $("#filter").setAttribute("aria-pressed", filterActive());
+  $("#delay").setAttribute("aria-pressed", sound.mix > 0);
+  $("#fx").setAttribute("aria-pressed", sound.drive > 0);
   knobs.forEach(draw => draw());
-  kit?.setDrive(drive);
-  kit?.setVolume(volume);
+  drawLevel();
+  syncSound();
   lanes.forEach(({ lane, pads }, track) => {
-    lane.classList.toggle("muted", muted[track]);
+    lane.classList.toggle("muted", silenced(track));
     lane.querySelector(".mute").setAttribute("aria-pressed", muted[track]);
-    lane.querySelector(".mute use").setAttribute("href", muted[track] ? "#silent" : "#speaker");
-    pads.forEach((pad, step) => {
-      const hit = pattern.rows[track][step];
-      pad.classList.toggle("on", hit);
-      pad.setAttribute("aria-pressed", hit);
-    });
+    lane.querySelector(".solo").setAttribute("aria-pressed", solo[track]);
+    pads.forEach((pad, step) => drawPad(pad, track, step));
   });
-  updateWave();
 }
-let lastStep = -1;
+let lastStep;
 function highlight(step) {
   if (step === lastStep) return;
   lastStep = step;
-  $("#position").textContent = twoDigits(Math.max(0, step) + 1) + " / 16";
-  ruler.forEach((label, i) => label.classList.toggle("now", step === i));
+  ruler.forEach((label, i) => label.classList.toggle("now", Math.max(0, step) === i));
   lanes.forEach(({ pads }) => pads.forEach((pad, i) => pad.classList.toggle("now", step === i)));
 }
 document.addEventListener("keydown", event => {
   if ($("dialog").open || event.repeat || event.altKey || event.metaKey || event.ctrlKey) return;
-  if (event.target.matches("select,input")) return;
+  if (event.target.matches("select,input:not([type=range])")) return;
   if (event.code === "KeyP" || (event.code === "Space" && !event.target.matches("button"))) {
     event.preventDefault();
-    playOrStop();
+    if (playing || starting) stopTransport();
+    else startTransport();
   }
   if (/^[1-4]$/.test(event.key)) toggleMute(Number(event.key) - 1);
 });
 refresh();
-</script>
-<script>
-"use strict";
-
-// Everything is anchored to the physical case or a particular switch. No
-// pattern state, saved usage history or per-frame audio work is involved.
-window.addEventListener("load", () => {
-  const contact = [
-    { 1:1, 5:.78, 9:.94, 13:.87 },
-    { 5:.96, 13:.84 },
-    { 1:.68, 2:.56, 3:.96, 4:.65, 5:.74, 6:.62, 7:.87, 8:.79,
-      9:.59, 10:.75, 11:.98, 12:.68, 13:.83, 14:.63, 15:.95, 16:.73 },
-    {}
-  ];
-  const worn = [];
-  document.querySelectorAll("#tracks .lane").forEach((lane, track) => {
-    lane.querySelectorAll(".pad").forEach((pad, step) => {
-      const pressure = contact[track][step + 1];
-      if (!pressure) return;
-      pad.dataset.wear = String(pressure);
-      worn.push(pad);
-    });
-  });
-  const panel = document.getElementById("finish");
-  const ctx = panel.getContext("2d");
-  if (!ctx) return;
-
-  let seed = 0x4858;
-  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const scatter = () => random() + random() + random() - 1.5;
-  const unit = x => Math.max(0, Math.min(1, x));
-  const bell = x => Math.exp(-x * x);
-  const field = Float32Array.from({ length: 65536 }, () => random() - .5);
-  function noise(x, y) {
-    const i = Math.floor(x), j = Math.floor(y);
-    const k = (i + 251 * j) & 65535;
-    const a = x - i, b = y - j;
-    const s = a*a*(3-2*a), t = b*b*(3-2*b);
-    return (field[k] * (1-s) + field[(k+1)&65535] * s) * (1-t)
-         + (field[(k+251)&65535] * (1-s) + field[(k+252)&65535] * s) * t;
-  }
-
-  // Finger polish spreads along the key as it is played. A broad satin
-  // patch can carry a much narrower, off-center oil streak.
-  const stamp = document.createElement("canvas");
-  const paint = stamp.getContext("2d");
-  function polish(key, amount, size) {
-    stamp.width = stamp.height = size;
-    const img = paint.createImageData(size, size);
-    const ox = .49 + scatter()*.135, oy = .55 + scatter()*.125;
-    const twist = scatter()*.88, shift = random()*70;
-    const breadth = .29 + amount*.17, height = .30 + random()*.16;
-    const sweep = .05 + random()*.48, slope = .05 + random()*.57;
-    const hard = random(), trace = random()**2;
-    const sheen = amount*(.64 + random()*.36);
-    const drag = random()*.7-.35;
-    for (let y = 0, i = 0; y < size; y++) {
-      for (let x = 0; x < size; x++, i += 4) {
-        const u = (x/size-ox)/breadth, v = (y/size-oy)/height;
-        const a = u + twist*v, b = v - twist*u;
-        const irregular = noise(a*2+shift,b*2)*.24 + noise(a*6,b*5+shift)*.07;
-        const r = Math.hypot(a,b) + irregular;
-        if (r > 1.42) continue;
-        const patch = unit((1.23 - r)*2.3);
-        const grain = noise(u*21,v*19+shift);
-        const arch = Math.hypot(a+drag,b-.8)*53 + 3*Math.sin(2*a+b+shift);
-        const ridges = Math.sin(arch)*trace*bell((r-.68)*3)*unit(.45+grain);
-        const bank = v + u*slope - sweep + .17*a*a + irregular*.6;
-        const light = (.34*bell(bank*2.4) + (.17+.22*hard)*bell(bank*(5+5*hard))) *
-          bell((a+drag)*1.16) * unit(.86+noise(u*2+shift,v*4));
-        const oil = .10 + .17*bell((b+.3)*1.1) + noise(u*3+shift,v*3)*.12;
-        const value = sheen * patch * (light - oil + ridges*.19 + .072*grain);
-        const bright = value > 0;
-        img.data[i] = bright ? 255 : 14;
-        img.data[i+1] = bright ? 249 : 13;
-        img.data[i+2] = bright ? 240 : 17;
-        img.data[i+3] = Math.abs(value) * 255;
-      }
-    }
-    paint.putImageData(img,0,0);
-    key.style.setProperty("--polish", 'url("' + stamp.toDataURL() + '")');
-    key.style.setProperty("--dish", (amount*.18).toFixed(2));
-    key.style.setProperty("--touch", (ox*100).toFixed(1)+"% "+(oy*100).toFixed(1)+"%");
-  }
-  worn.forEach(key => polish(key, Number(key.dataset.wear), 84));
-  polish(document.getElementById("play"), .70, 144);
-
-  // An etched interference pattern. These are individual continuous lines
-  // engraved in the nameplate, separate from the live waveform below.
-  const etching = document.getElementById("etching");
-  const pen = etching.getContext("2d");
-  pen.scale(3,3);
-  for (let n = 0; n <= 16; n++) {
-    const z = n/16;
-    pen.beginPath();
-    for (let x = 0; x <= 240; x++) {
-      const t = x/240, p = (t-.54)*8.5;
-      const y = 30 + 21*(z-.5) + Math.sin(Math.PI*t) *
-        (13*Math.sin(2.6*p-3*z) + 9*Math.sin(4.1*p-4*z+.4))*bell(p*.38);
-      pen.lineTo(x,y);
-    }
-    pen.strokeStyle = n === 13 ? "#ed4816" : "#181d20";
-    pen.lineWidth = n === 13 ? 1.65 : .58;
-    pen.stroke();
-  }
-
-  // A shallow milling direction, broken up by the varying lengths of the
-  // tool passes. Unlike the impact marks this follows the whole sheet.
-  function brushing(w,h) {
-    for (let i = 0; i < w*h/58; i++) {
-      ctx.fillStyle = random() < .5 ? "#070e14" : "#f2f6f9";
-      ctx.globalAlpha = .011 + .042*random();
-      ctx.fillRect(random()*(w+105)-105,random()*h,12+random()*160,.32+random()*.53);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  // Broken edges in the coating. Silver substrate, dark undercut and a
-  // narrow burnished lip share one irregular boundary at three scales.
-  function impact(edge, at, length, depth) {
-    const w = panel.clientWidth, h = panel.clientHeight;
-    const span = edge % 2 ? h : w;
-    const width = Math.min(length, span*.38);
-    const shift = 100*random();
-    ctx.save();
-    ctx.translate([0,w,w,0][edge], [0,0,h,h][edge]);
-    ctx.rotate(edge*Math.PI/2);
-    ctx.translate(span*at-width/2,0);
-    const scale = 2;
-    stamp.width = Math.ceil(width*scale);
-    stamp.height = Math.ceil(depth*1.9*scale);
-    const strip = paint.createImageData(stamp.width,stamp.height);
-    for (let x = 0; x < stamp.width; x++) {
-      const t = x/stamp.width, u = x/scale;
-      const shape = Math.sin(t*Math.PI)**2;
-      const contour = depth*shape*(.75 + .61*noise(u/18,shift) + .38*noise(u/4,shift));
-      for (let y = 0; y < stamp.height; y++) {
-        const v = y/scale;
-        const broken = noise(u/6,v/3+shift)*4 + noise(u/1.9,v/1.2)*3.7 + scatter()*1.6;
-        const d = contour - v + broken*shape;
-        if (d < -3) continue;
-        const brush = noise(u/19,v*2)*43 + scatter()*45;
-        const reflection = 52*Math.sin(13*t + shift) + 24*Math.cos(32*t);
-        let silver = 166 + reflection + brush;
-        if (d < -.6) silver = 7;
-        else if (d < .75) silver = 230 + brush;
-        else if (v < 1.5) silver += 59;
-        else if (d < 2 && random() < .5) silver = 77 + brush;
-        const i = (x+y*stamp.width)*4;
-        strip.data[i] = silver + 6;
-        strip.data[i+1] = silver + 4;
-        strip.data[i+2] = silver;
-        strip.data[i+3] = 255 * unit((d+3)*.62) * unit(shape*5);
-      }
-    }
-    paint.putImageData(strip,0,0);
-    ctx.drawImage(stamp,0,0,stamp.width/scale,stamp.height/scale);
-    ctx.restore();
-  }
-
-  // Metal catches one side of a cut and occludes the other. Related lines
-  // stay together, as when a rack screw drags over the case on the way out.
-  function scar(x,y,dx,dy,bend,gauge,strength,drag) {
-    const length = Math.hypot(dx,dy);
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.rotate(Math.atan2(dy,dx));
-    const stroke = (offset, size, color, alpha) => {
-      ctx.beginPath();
-      ctx.moveTo(0,offset);
-      ctx.quadraticCurveTo(length*.42,bend+offset-size*.4,length,offset);
-      ctx.quadraticCurveTo(length*.42,bend+offset+size*1.6,0,offset);
-      ctx.fillStyle = color;
-      ctx.globalAlpha = unit(alpha);
-      ctx.fill();
-    };
-    for (let j = 0; j <= drag; j++) {
-      ctx.save();
-      const spread = j ? scatter()*10 : 0;
-      const width = j ? gauge*(.12+random()*.61) : gauge;
-      const alpha = j ? strength*(.12+random()*.57) : strength;
-      if (j) {
-        ctx.translate(scatter()*length*.24,spread);
-        ctx.scale(.14+random()*.87,1);
-        ctx.rotate(scatter()*.062);
-      }
-      stroke(0,width*1.75,"#020508",alpha*.83);
-      stroke(Math.max(.65,width*.82),width,"#fbf7ed",alpha);
-      for (let k = 0; k < 26; k++) {
-        const t = random();
-        ctx.globalAlpha = alpha*random();
-        ctx.fillStyle = random() < .45 ? "#16181a" : "#d7d9d7";
-        ctx.fillRect(length*(t*.84+.16*t*t),2*t*(1-t)*bend+width*scatter()*1.6,random()*4,random()*width*1.3);
-      }
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-  function finish() {
-    const w = panel.clientWidth, h = panel.clientHeight;
-    if (!w || !h) return;
-    const ratio = Math.min(2,window.devicePixelRatio || 1);
-    const width = Math.round(w*ratio), height = Math.round(h*ratio);
-    if (width === panel.width && height === panel.height) return;
-    panel.width = width;
-    panel.height = height;
-    ctx.scale(ratio,ratio);
-    seed = 4567;
-    brushing(w,h);
-    seed = 4126;
-    // A dropped lower left corner, a few hard knocks and long clean rails.
-    impact(2,.955,230,16);
-    impact(3,.054,164,11);
-    impact(2,.833,63,4);
-    impact(2,.358,98,6);
-    impact(1,.721,74,5);
-    impact(0,.831,148,9);
-    impact(0,.782,29,4);
-    impact(1,.064,101,8);
-    impact(3,.723,68,4);
-
-    const top = document.querySelector(".transport").offsetTop;
-    const split = document.querySelector(".sequencer").offsetTop;
-    const foot = document.querySelector("footer").offsetTop;
-    const compact = w < 700;
-    const k = compact ? .61 : 1;
-    // Each group represents one incident. Keep the legible areas intact.
-    scar(1,h-14,156*k,-24*k,4,2.2,.91,12);
-    scar(5,h-5,54*k,-70*k,-8,1.2,.88,6);
-    scar(w*.565,h-2,146*k,-18,-10,1.25,.77,4);
-    scar(w-3,h*.72,-65*k,-39,-3,1.6,.86,7);
-    scar(w*.86,1,-122*k,39,-8,1.45,.91,8);
-    scar(w*.85,1,-24*k,29,3,1.1,.67,1);
-    scar(w-4,22,-59*k,61,-4,1.6,.94,4);
-    scar(1,top+25,85*k,-44,4,1.5,.88,11);
-    scar(w*.31,split+11,156*k,-26,10,.93,.65,6);
-    scar(w*.72,foot-13,119*k,15,6,.78,.62,1);
-    if (!compact) {
-      scar(w*.27,top-6,134,-65,4,1.25,.77,6);
-      scar(w*.38,foot+13,-88,46,-11,1.1,.87,12);
-      scar(w*.43,foot+16,-124,21,-8,1.8,.84,5);
-      scar(11,split+52,76,-65,20,.9,.61,2);
-      scar(w-39,split-70,32,136,-12,.8,.68,3);
-    }
-  }
-  finish();
-  let timer;
-  new ResizeObserver(() => {
-    clearTimeout(timer);
-    timer = setTimeout(finish,100);
-  }).observe(panel);
-});
+highlight(-1);
 </script>
 </body>
 </html>
