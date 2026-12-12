@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171819">
+  <title>HEXONXONX • Industrial Drum Machine</title>
+  <style>
+:root {
+  --orange:#ff6836; --aluminum:#e5e3da; --edge:#101113;
+  --mono: "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --inset:clamp(18px,3.15vw,42px);
+  color-scheme:dark;
+  font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
+  background:#161719;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; min-height:100vh; min-height:100svh; display:grid; place-items:center;
+  padding:clamp(20px,4vw,70px) 3.5vw;
+  background:radial-gradient(ellipse at 50% 20%,#41434830,transparent 75%),
+    radial-gradient(#ffffff0e .85px,transparent 1px) 0 0 / 5px 5px;
+}
+button,select,input {font:inherit; color:inherit; cursor:pointer; touch-action:manipulation}
+input {min-width:0}
+button {border:0; padding:0; display:inline-flex; align-items:center; justify-content:center; gap:8px; background:none}
+button:focus-visible,select:focus-visible,input:focus-visible {outline:3px solid #74ceff; outline-offset:3px; z-index:3}
+button:hover:not(:disabled),select:hover {filter:brightness(1.15)}
+button:active:not(:disabled) {transform:translateY(1px)}
+button:disabled {opacity:.48;cursor:default}
+.defs {position:absolute; width:0; height:0}
+.icon,.voice svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.machine {
+  color:var(--aluminum); width:min(100%,1180px); min-width:0; position:relative;
+  border:1px solid #070707; border-radius:17px;
+  box-shadow:0 1px 0 #656565, 0 7px #141518,0 9px #090a0b,0 13px 15px #0008,0 38px 80px #0006;
+}
+header,.files,.brand,.choose,.transport,.number,#knobs,footer,.tools,.hints,.hints span,.voice {display:flex;align-items:center}
+header,footer {justify-content:space-between}
+header {
+  min-height:106px; padding:22px var(--inset); gap:20px; position:relative;
+  border-radius:16px 16px 0 0; color:#191a1c;
+  background:repeating-linear-gradient(0deg,#fff2 0 1px, #3331 1px 2px,transparent 2px 4px),
+    linear-gradient(110deg,#dbd9d0,#eeece5 40%,#d6d5cf);
+  box-shadow:inset 0 2px 1px #fff9,inset 0 -2px #a09f99;
+}
+header:before,header:after {
+  content:"";position:absolute;width:9px;height:9px;border-radius:50%;top:13px;
+  box-shadow:0 1px 1px #fff,inset 0 0 2px #171819,0 -1px 1px #302f2d;
+  background:linear-gradient(135deg,#adaea8 41%,#3f4140 43% 56%,#c2c1bb 58%);
+}
+header:before {left:13px}header:after {right:13px;transform:rotate(-70deg)}
+.mark {width:clamp(44px,4.5vw,58px);flex:none;fill:#f64f23}
+h1 {font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-size:clamp(1.75rem,3.5vw,3rem);line-height:1;letter-spacing:-.055em;margin:0 0 0 10px;font-weight:1000}
+.tag,.sub,.screen-head,.knob-value,#ruler {font:600 .785rem var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.sub {border-left:1px solid #91918a;margin-left:20px;padding-left:18px;line-height:1.3;letter-spacing:.05em}
+.files {gap:14px}
+.choose {gap:12px}
+.choose .tag {color:#52534f}
+.select {position:relative}
+.choose,.select,select {min-width:0}
+.select .icon {position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
+select,#export,dialog button {height:44px;padding:0 16px;border-radius:7px;font-size:.94rem;font-weight:600}
+select {color-scheme:light;appearance:none;background:#f5f4ed88;border:1px solid #a29f97;padding-right:39px;width:165px;box-shadow:0 1px #fff9}
+#export,dialog button {background:linear-gradient(#35373a,#222427);color:#fcfbf6;box-shadow:0 2px 1px #161719, inset 0 1px #515357}
+.console {
+  background:linear-gradient(115deg, #343638, #2b2c2f 50%, #252628); border-radius:0 0 16px 16px;
+  padding:0 var(--inset); box-shadow:inset 0 1px 1px #000b, inset 0 -2px 2px #64656940;
+}
+.transport {gap:clamp(14px,2.35vw,34px);padding:30px 0}
+.play {
+  width:clamp(76px,8.4vw,104px);height:84px; border-radius:10px; flex:none; flex-direction:column;
+  color:#26190f; gap:3px; font-size:1rem; font-weight:700;
+  background:linear-gradient(#ff834d,#ff612a);
+  box-shadow:inset 0 1px 2px #ffffff91, 0 3px #b44317,0 1px 0 4px #141516,0 3px 0 4px #56575a,0 5px 6px #0005;
+}
+.play svg {width:32px;height:32px;fill:currentColor}
+.play[aria-label="Stop"] {background:linear-gradient(#ffb17b,#ff7940);box-shadow:0 0 0 3px #171717,0 0 22px #ff612a50}
+.tempo {flex:none}
+.tempo .tag,.knob .tag,#ruler .tag {color:#c6c6c3}
+.tempo .tag {display:block; margin:0 0 7px}
+.tempo .tag span {color:#a3a5a9}
+.number {gap:7px}
+#bpm {font:500 2.8rem/1 var(--mono);width:3ch;padding:0;cursor:text;color:#faf8f1;appearance:textfield;background:none;border:none}
+#bpm::-webkit-inner-spin-button,#bpm::-webkit-outer-spin-button {appearance:none; margin:0}
+.stepper {display:grid;gap:3px}
+.stepper button,.tools button,#help,.mute,.rotate {
+  border:1px solid #18191b;box-shadow:inset 0 1px #ffffff20,0 1px #ffffff18;
+  background:linear-gradient(#424447,#37383a);
+}
+.stepper button {width:29px;height:24px;font-size:1.15rem;border-radius:4px}
+.display {position:relative;min-width:0;flex:1 1 0; height:100px;border-radius:8px; overflow:hidden; border:3px solid #161718;
+  box-shadow:0 1px 1px #ffffff3d,0 -1px 2px #0008,inset 0 1px 6px #0009;
+  background:linear-gradient(#ff9a4d0d 1px,transparent 1px) 0 0/100% 16px,
+    linear-gradient(90deg,#ff9a4d12 1px,transparent 1px) 0 0/6.25% 100%,#161717}
+#scope {width:100%;height:100%;display:block}
+.screen-head {position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between; color:#ffa773;letter-spacing:.065em;font-weight:500}
+#knobs {gap:clamp(9px,1.55vw,26px)}
+.knob {display:grid;justify-items:center;gap:4px;width:clamp(66px,6.6vw,86px)}
+.knob-value {color:#e0dfda;font-weight:500}
+.dial {position:relative;width:100%;aspect-ratio:1;height:auto;margin-bottom:-9%;touch-action:none}
+.dial svg {width:100%;height:100%;display:block;transform:rotate(135deg);fill:none;stroke-width:3;stroke:#101113}
+.dial .arc {stroke:var(--orange);stroke-linecap:round}
+.dial:before,.pointer {
+  position:absolute;inset:14%;border-radius:50%;
+}
+.dial:before {
+  content:"";background:linear-gradient(130deg,#555657,#303235 55%,#26272a);
+  border:2px solid #131416;box-shadow:0 2px 1px #111,0 5px 7px #0008,inset 0 2px 1px #ffffff4d,inset 0 -3px 2px #0005;
+}
+.pointer:before {content:"";position:absolute;top:7%;left:calc(50% - 1.5px);width:3px;height:28%;background:#f9f6e9;border-radius:2px}
+.dial input {position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ns-resize;touch-action:none}
+.dial:has(input:focus-visible) {outline:2px solid #74ceff;border-radius:50%}
+.sequencer {padding:24px 0 31px; border-top:1px solid #161719; box-shadow:inset 0 1px #ffffff15}
+.lane {display:grid;grid-template-columns:clamp(210px,19vw,230px) repeat(4,minmax(0,1fr));gap:clamp(9px,1.2vw,16px);align-items:center}
+.beat {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:clamp(4px,.55vw,8px)}
+#ruler {color:#abaeb2;font-weight:400;text-align:center;margin-bottom:13px}
+#ruler .tag {text-align:left}
+#ruler .beat span:first-child {color:#fffdf5;font-weight:700}
+#ruler .beat span.now {color:#ff9c67}
+#tracks {display:grid;gap:clamp(12px,1.25vw,18px)}
+.voice {justify-content:space-between;gap:4px;padding-right:6px}
+.trigger {font-weight:600;font-size:1rem;gap:12px;min-height:42px}
+.trigger svg {width:32px;height:28px;stroke:var(--tint)}
+.rotate {
+  width:34px; height:34px; border-radius:6px;
+  color:#ffb085; font:600 .875rem var(--mono);
+}
+.rotate-left {margin-left:auto}
+.mute {width:34px;height:34px;border-radius:6px}
+.mute[aria-pressed=true] {box-shadow:inset 0 2px 3px #191919;color:#ffa476;background:#252629}
+.muted .trigger,.muted .beat {opacity:.5}
+.pad {
+  height:clamp(44px,4.7vw,62px);border-radius:7px;position:relative;
+  background:linear-gradient(150deg,#56595b,#46484b 82%);
+  box-shadow:inset 0 1px 1px #ffffff30,0 3px 0 #292b2d,0 1px 0 3px #161719,0 3px 0 3px #ffffff14;
+}
+.pad:after {content:"";background:#292b2d;position:absolute;bottom:16%;height:3px;width:32%;border-radius:2px}
+.pad.on {
+  background:linear-gradient(#ffffff22,transparent),var(--tint);
+  box-shadow:inset 0 1px 1px #ffffff85,0 3px var(--shadow),0 1px 0 3px #161719,0 3px 0 3px #ffffff14,0 0 15px var(--glow);
+}
+.pad.on:after {background:#27201599;bottom:70%}
+.pad.now {outline:2px solid #fff; outline-offset:1px;filter:brightness(1.2)}
+#tracks .lane {--tint:#ff723c;--shadow:#ae421b;--glow:#ff6c3426}
+#tracks .lane:nth-child(n+3) {--tint:#ede8d8;--shadow:#9e998d;--glow:#fffbe31a}
+footer {border-top:1px solid var(--edge); box-shadow:inset 0 1px #ffffff18;padding:21px 0 24px;gap:24px}
+.tools {gap:9px}
+.tools button,#help {color:#e8e7e2;border-radius:6px;font-weight:500;font-size:.9rem;padding:0 14px;height:38px}
+.tools svg {width:17px}
+.hints {margin-left:auto;gap:24px;font-size:.875rem;color:#bbbdbf}
+.hints span {gap:9px}
+kbd {font:500 .8rem var(--mono);background:#232426;border:1px solid #505256;box-shadow:0 1px #1112;padding:4px 6px;border-radius:5px;color:#dbddd9}
+#help {border-radius:50%;width:31px;height:31px;font-weight:600}
+#status {position:absolute;top:calc(100% + 25px);width:100%;font-size:.96rem;text-align:center}
+dialog {background:#2e3033;border:1px solid #626367;color:var(--aluminum);border-radius:15px;max-width:min(92vw,505px);padding:28px;line-height:1.5}
+dialog::backdrop {background:#000a}
+dialog h2 {margin-top:0}
+dialog button {background:var(--orange);color:#211914}
+@media(max-width:1000px) {
+  body {padding:26px 2.2vw}
+  :root {--inset:24px}
+  .sub,.choose .tag {display:none}
+  .lane {grid-template-columns:176px repeat(4,minmax(0,1fr))}
+  .trigger {font-size:.93rem;gap:5px}.trigger svg {width:24px}
+  .voice {padding-right:2px;gap:3px}.mute {width:30px;height:30px}
+  .rotate {width:32px;height:32px}
+  .transport {gap:16px}.play {height:72px}
+  .pad {border-radius:5px}
+  .hints {gap:12px}
+}
+@media(max-width:790px) {
+  :root {--inset:18px}
+  .mark {width:40px}
+  header {min-height:84px}
+  .files {gap:8px}
+  .hints {display:none}
+  .play {width:66px}
+  .transport {gap:12px}
+  .knob {width:60px}
+  .lane {grid-template-columns:150px repeat(4,minmax(0,1fr));gap:8px}
+  .rotate {width:30px;height:30px}
+  .trigger svg {display:none}
+  #bpm {font-size:2.15rem}.tempo .tag {font-size:.75rem}
+  #tracks {gap:10px}
+}
+@media(max-width:680px) {
+  body {padding:18px 10px 32px}
+  .machine {width:100%}
+  header {flex-direction:column;align-items:stretch;gap:17px;padding:20px var(--inset) 16px}
+  .sub {display:block;margin-left:auto;font-size:.75rem;padding-left:11px}
+  .files {justify-content:space-between}.select,.choose,select {width:100%}
+  #export {flex:none;padding:0 12px;font-size:.875rem}
+  select,#export {height:39px}
+  .transport {display:grid;grid-template-columns:auto auto 1fr;padding:20px 0 15px;gap:16px 12px}
+  .display {height:69px;grid-column:1/-1;grid-row:2}
+  .play {width:56px;height:64px;font-size:.9rem}.play svg {width:27px}
+  #knobs {justify-content:space-between;gap:2px}
+  .knob {width:clamp(45px,13vw,65px);gap:2px}
+  .knob .tag,.knob-value,.tempo .tag {font-size:.75rem;letter-spacing:0}
+  .tempo .tag span {display:none}.number {gap:2px}
+  #bpm {font-size:1.75rem}.stepper button {width:23px;height:23px}
+  .sequencer {padding:12px 0 24px}
+  .lane {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 8px}
+  .voice {grid-column:1/-1;justify-content:flex-start;gap:12px}
+  .trigger {min-height:32px;font-size:.95rem}.trigger svg {display:inline;width:28px}
+  .rotate,.mute {width:40px;height:38px}
+  #ruler {display:none}
+  #tracks {gap:10px}
+  .pad {height:44px;border-radius:4px;box-shadow:inset 0 1px 1px #ffffff30,0 2px 0 #292b2d,0 1px 0 2px #161719}
+  .pad.on {box-shadow:inset 0 1px 1px #ffffff85,0 2px var(--shadow),0 1px 0 2px #161719}
+  .pad:after {width:48%;height:2px}
+  footer {gap:4px;padding:17px 0}
+  .tools {gap:6px}.tools button {font-size:.875rem;padding:0 8px;gap:4px}
+}
+@media(max-width:389px) {
+  :root {--inset:12px}
+  body {padding-left:6px;padding-right:6px}
+  .transport {gap:12px 8px}
+  .play {width:48px}
+  .knob {width:42px}
+  .tools button {padding:0 7px}.tools svg {display:none}
+}
+
+@media(max-width:510px) {
+  .brand {justify-content:center}
+  .sub {display:none}
+  h1 {font-size:clamp(1.625rem,8vw,2.25rem)}
+  .lane {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+  .pad {height:33px;border-radius:5px}
+  .pad:after {width:32%;height:3px}
+  .voice {gap:10px}
+  #tracks {gap:12px}
+}
+@media(max-width:350px) {
+  .transport {grid-template-columns:auto 1fr;gap:13px}
+  .display {grid-column:1/-1;grid-row:3}
+  #knobs {grid-column:1/-1;justify-content:space-evenly}
+  .knob {width:58px}
+  .tempo {display:flex;align-items:center;justify-content:space-evenly}
+  .tempo .tag {margin:0}
+  .tempo .tag span {display:inline}
+}
+</style>
+  
+  
+  
+  
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+      <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+      <symbol id="kick" viewBox="0 0 36 28"><path d="M1 14h4c1 0 1-12 4-12s3 24 6 24 3-19 6-19 3 12 5 12 2-5 5-5h4"/></symbol>
+      <symbol id="snare" viewBox="0 0 36 28"><path d="M1 14h3l2-9 2 18 2-21 3 24 2-19 2 13 2-16 2 17 3-11 2 8 2-6 2 2h5"/></symbol>
+      <symbol id="hat" viewBox="0 0 36 28"><path d="M1 14h3l2-11 2 22 2-20 2 18 2-15 2 12 2-10 2 8 2-7 2 5 2-4 2 3 2-1h5"/></symbol>
+      <symbol id="metal" viewBox="0 0 36 28"><path d="M1 14h3V4h5v19h5V7h5v14h5V9h5v5h6"/></symbol>
+    </defs>
+  </svg>
+  <main class="machine" aria-label="Hexonxonx drum machine">
+    <header>
+      <div class="brand">
+        <svg class="mark" aria-hidden="true" viewBox="0 0 68 44">
+          <path fill-rule="evenodd" d="M0 6 6 0H11V17H22V0H37L46 13L55 0H68L53 22L68 44H55L46 31L37 44H22V27H11V44H0Z M33 13V31L39 22Z"/>
+        </svg>
+        <h1>HEXONXONX</h1>
+        <span class="sub">Industrial<br>Drum Machine</span>
+      </div>
+      <div class="files">
+        <label class="choose"><span class="tag">Pattern</span>
+          <span class="select"><select aria-label="Pattern" id="preset"></select>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
+        </label>
+        <button id="export">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg>
+          <span>Export WAV</span>
+        </button>
+      </div>
+    </header>
+    <div class="console">
+      <section class="transport" aria-label="Playback and sound">
+        <button class="play" id="play" aria-label="Play" aria-keyshortcuts="P Space">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21z"/></svg>
+          <span>Play</span>
+        </button>
+        <div class="tempo">
+          <label for="bpm" class="tag">Tempo <span>/ BPM</span></label>
+          <div class="number">
+            <input id="bpm" aria-label="Tempo in beats per minute" type="number" min="60" max="200" value="126" inputmode="numeric">
+            <div class="stepper">
+              <button id="faster" aria-label="Raise tempo">+</button>
+              <button id="slower" aria-label="Lower tempo">−</button>
+            </div>
+          </div>
+        </div>
+        <div class="display">
+          <canvas id="scope" role="img" aria-label="One bar of the pattern as a waveform"></canvas>
+          <div class="screen-head"><span id="mode">Ready</span><span id="position">01 / 16</span></div>
+        </div>
+        <div id="knobs"></div>
+      </section>
+      <section class="sequencer" aria-label="Step sequencer">
+        <div id="ruler" class="lane"><div class="tag">Voice</div></div>
+        <div id="tracks"></div>
+      </section>
+      <footer>
+        <div class="tools">
+          <button id="undo" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
+          <button id="reset" title="Restore the selected pattern and tempo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 10a8 8 0 1 1 .5 6"/></svg>Reset</button>
+          <button id="clear" title="Turn off all steps"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 13 10-10 8 8-10 10H9zM8 8l8 8m-6 5h11"/></svg>Clear</button>
+        </div>
+        <div class="hints"><span><kbd>P</kbd> Play / stop</span><span><kbd>1–4</kbd> Mute voice</span></div>
+        <button id="help" aria-label="How to play" title="How to play">?</button>
+      </footer>
+    </div>
+    <div role="status" id="status"></div>
+  </main>
+  <dialog aria-labelledby="help-title">
+    <h2 id="help-title">Playing Hexonxonx</h2>
+    <p>Press <strong>Play</strong> and tap a pad to add or remove a hit. Every group of four pads is a beat. Tap a voice name to hear it on its own.</p>
+    <p>Use <strong>−1</strong> or <strong>+1</strong> next to a voice to move its hits one step earlier or later. Hits wrap between steps 1 and 16. Undo reverses one click.</p>
+    <p>Use the speaker buttons or keys <strong>1–4</strong> to mute voices. Press <strong>P</strong> to start or stop the loop, or use the space bar outside a control. Use the arrow keys to move between pads.</p>
+    <p>Type a tempo from 60 to 200 BPM. Drag a knob up or down, or focus it and use the arrow keys. <strong>Swing</strong> delays alternate hits. <strong>Drive</strong> adds grit. <strong>Level</strong> sets the output volume.</p>
+    <p><strong>Export WAV</strong> saves one loopable bar of the audible mix. Refreshing the page clears your edits. Undo can restore a pattern after switching, clearing or resetting it.</p>
+    <form method="dialog"><button>Got it</button></form>
+  </dialog>
+<script>
+// Each character is one sixteenth note. X is a hit and . is a rest.
+// The four rows always go kick, snare, hat, metal.
+const presets = [
+  { name: "Foundry", bpm: 126, swing: 8, rows: [
+    "X...X...X...X.X.",
+    "....X.......X...",
+    "..X...X...X...XX",
+    "X..X...X.X...X.."
+  ] },
+  { name: "Cold Storage", bpm: 96, swing: 26, rows: [
+    "X.....X...X..X..",
+    "....X.......X..X",
+    "X.X.X.X.XXX.X.X.",
+    "...X....X..X...."
+  ] },
+  { name: "Slipstream", bpm: 138, swing: 0, rows: [
+    "X..X..X.X..X..X.",
+    "....X..X....X...",
+    ".XX..XX..XX..XX.",
+    "X....X....X....X"
+  ] },
+  { name: "Static Bloom", bpm: 112, swing: 16, rows: [
+    "X....X..X..X....",
+    "...X..X.....X...",
+    "X.XX..X.X.X.XX.X",
+    "..X....X..X....X"
+  ] }
+];
+
+function loadPattern(index) {
+  const { bpm, swing, rows } = presets[index];
+  return { index, bpm, swing, rows: rows.map(row => [...row].map(c => c === "X")) };
+}
+
+// Delay every second note, borrowing the same amount from the next interval.
+// A pair of sixteenths always lasts half a beat, even at maximum swing.
+function stepSeconds(step, bpm, swing) {
+  const offset = (step % 2 === 0 ? 1 : -1) * swing / 100;
+  return (15 / bpm) * (1 + offset);
+}
+
+function toggleStep(row, index) {
+  return row.map((on, i) => i === index ? !on : on);
+}
+
+function rotateRight(row) {
+  return [row.at(-1), ...row.slice(0, -1)];
+}
+
+function rotateLeft(row) {
+  return [...row.slice(1), row[0]];
+}
+
+const rhythm = { presets, loadPattern, stepSeconds, toggleStep, rotateRight, rotateLeft };
+if (typeof module !== "undefined") module.exports = rhythm;
+</script>
+<script>
+// Every hit creates short-lived voices. All four drums share the same output chain.
+class HexonxonxKit {
+  constructor(context) {
+    this.context = context;
+    this.disposed = false;
+
+    this.noise = context.createBuffer(1, Math.ceil(context.sampleRate / 2), context.sampleRate);
+    const samples = this.noise.getChannelData(0);
+    // Use the same noise for every take so small edits can be compared by ear.
+    let seed = 126;
+    for (let i = 0; i < samples.length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      samples[i] = seed / 2147483648 - 1;
+    }
+
+    // Push the mix into a soft clipper. Its ceiling leaves headroom for loud stacks.
+    this.drive = context.createGain();
+    const saturator = context.createWaveShaper();
+    saturator.curve = Float32Array.from({ length: 4097 }, (_, i) =>
+      0.85 * Math.tanh(1.7 * (i / 2048 - 1))
+    );
+    saturator.oversample = '2x';
+    this.output = context.createGain();
+    this.analyser = context.createAnalyser();
+    this.analyser.fftSize = 2048;
+    this.drive.connect(saturator).connect(this.output);
+    this.output.connect(this.analyser);
+    this.output.connect(context.destination);
+    this.drive.gain.value = 1.45;
+    this.output.gain.value = 0.65;
+  }
+
+  setDrive(percent) {
+    const amount = Math.max(0, Math.min(100, percent)) / 100;
+    if (!this.disposed) this.drive.gain.setTargetAtTime(1 + 5 * amount ** 2, this.context.currentTime, 0.01);
+  }
+
+  setVolume(percent) {
+    const gain = Math.max(0, Math.min(100, percent)) / 100;
+    if (!this.disposed) this.output.gain.setTargetAtTime(gain, this.context.currentTime, 0.01);
+  }
+
+  hit(trackIndex, time, velocity = 1) {
+    if (this.disposed || velocity <= 0) return;
+    const ctx = this.context;
+    const start = Math.max(time, ctx.currentTime);
+
+    // A short attack keeps the transients sharp without a discontinuity.
+    const strike = (source, signal, level, decay) => {
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0, start);
+      env.gain.linearRampToValueAtTime(level * Math.min(1, velocity), start + 0.001);
+      env.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+      signal.connect(env).connect(this.drive);
+      source.start(start);
+      source.stop(start + decay);
+    };
+
+    const tone = (hz, level, decay, endHz = hz, fall = 0.02) => {
+      const osc = ctx.createOscillator();
+      osc.frequency.setValueAtTime(hz, start);
+      if (hz !== endHz) osc.frequency.exponentialRampToValueAtTime(endHz, start + fall);
+      strike(osc, osc, level, decay);
+    };
+
+    const hiss = (type, hz, level, decay) => {
+      const source = ctx.createBufferSource();
+      source.buffer = this.noise;
+      const filter = ctx.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = hz;
+      filter.Q.value = 0.8;
+      source.connect(filter);
+      strike(source, filter, level, decay);
+    };
+
+    switch (trackIndex) {
+      case 0: // Kick, fast pitch dive into a low G
+        tone(162, 0.86, 0.64, 49, 0.042);
+        tone(1350, 0.15, 0.025, 140, 0.012);
+        break;
+      case 1: // Snare, two drum modes under a band of noise
+        tone(260, 0.37, 0.23, 176, 0.025);
+        tone(337, 0.15, 0.14);
+        hiss('bandpass', 2850, 0.95, 0.32);
+        hiss('highpass', 5200, 0.31, 0.069);
+        break;
+      case 2: // Closed hat, short bright wash with a metallic edge
+        hiss('highpass', 7200, 0.32, 0.105);
+        tone(8120, 0.052, 0.046);
+        tone(10107, 0.04, 0.062);
+        break;
+      case 3: // Steel, inharmonic partials that ring out at different rates
+        tone(564, 0.22, 0.49, 547, 0.028);
+        tone(842, 0.19, 0.37);
+        tone(1571, 0.14, 0.25);
+        tone(2642, 0.10, 0.17);
+        hiss('bandpass', 3950, 0.42, 0.05);
+        break;
+    }
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.output.gain.setTargetAtTime(0, this.context.currentTime, 0.004);
+    setTimeout(() => {
+      this.drive.disconnect();
+      this.output.disconnect();
+    }, 50);
+  }
+}
+
+globalThis.HexonxonxKit = HexonxonxKit;
+</script>
+<script>
+// Render two identical bars. The second starts with the previous bar's ringing tails.
+globalThis.renderBar = async function renderBar(pattern, muted, drive, volume) {
+  const rate = 44100;
+  const frames = Math.round(rate * 240 / pattern.bpm);
+  const context = new OfflineAudioContext(1, frames * 2, rate);
+  const kit = new HexonxonxKit(context);
+  kit.setDrive(drive);
+  kit.setVolume(volume);
+
+  for (let bar = 0; bar < 2; bar++) {
+    let time = bar * frames / rate;
+    for (let step = 0; step < 16; step++) {
+      pattern.rows.forEach((row, track) => {
+        if (!muted[track] && row[step]) kit.hit(track, time);
+      });
+      time += stepSeconds(step, pattern.bpm, pattern.swing);
+    }
+  }
+
+  const take = await context.startRendering();
+  const loop = context.createBuffer(1, frames, rate);
+  loop.copyToChannel(take.getChannelData(0).subarray(frames), 0);
+  return loop;
+};
+
+globalThis.encodeWave = function encodeWave(buffer) {
+  const samples = buffer.getChannelData(0);
+  const bytes = samples.length * 2;
+  const view = new DataView(new ArrayBuffer(44 + bytes));
+  const tag = (offset, text) => {
+    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+  };
+
+  tag(0, "RIFF");
+  view.setUint32(4, bytes + 36, true);
+  tag(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); // PCM format chunk size
+  view.setUint16(20, 1, true);  // integer PCM
+  view.setUint16(22, 1, true);  // mono
+  view.setUint32(24, buffer.sampleRate, true);
+  view.setUint32(28, buffer.sampleRate * 2, true);
+  view.setUint16(32, 2, true);  // bytes per frame
+  view.setUint16(34, 16, true); // bits per sample
+  tag(36, "data");
+  view.setUint32(40, bytes, true);
+
+  samples.forEach((sample, i) => {
+    const value = Math.max(-1, Math.min(1, sample));
+    const pcm = Math.round(value * (value < 0 ? 32768 : 32767));
+    view.setInt16(44 + 2 * i, pcm, true);
+  });
+  return new Blob([view], { type: "audio/wav" });
+};
+
+if (typeof module !== "undefined") {
+  module.exports = { renderBar: globalThis.renderBar, encodeWave: globalThis.encodeWave };
+}
+</script>
+<script>
+"use strict";
+
+const $ = selector => document.querySelector(selector);
+const voices = ["Kick", "Snare", "Hat", "Metal"];
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const twoDigits = n => String(n).padStart(2, "0");
+let pattern = loadPattern(0);
+let muted = [false, false, false, false];
+let drive = 30;
+let volume = 65;
+const historyStack = [];
+
+function remember() {
+  historyStack.push(structuredClone({ pattern, muted, drive, volume }));
+  if (historyStack.length > 64) historyStack.shift();
+  $("#undo").disabled = false;
+}
+function loadPreset(index) {
+  remember();
+  pattern = loadPattern(index);
+  muted.fill(false);
+  refresh();
+}
+$("#undo").onclick = () => {
+  if (!historyStack.length) return;
+  ({ pattern, muted, drive, volume } = historyStack.pop());
+  $("#undo").disabled = !historyStack.length;
+  refresh();
+};
+$("#reset").onclick = () => loadPreset(pattern.index);
+$("#clear").onclick = () => {
+  remember();
+  pattern.rows.forEach(row => row.fill(false));
+  refresh();
+};
+presets.forEach((preset, i) => $("#preset").add(new Option(preset.name, i)));
+$("#preset").onchange = event => loadPreset(Number(event.target.value));
+$("#help").onclick = () => $("dialog").showModal();
+
+function setTempo(value) {
+  const bpm = clamp(Math.round(value || pattern.bpm), 60, 200);
+  if (bpm !== pattern.bpm) {
+    remember();
+    pattern.bpm = bpm;
+  }
+  refresh();
+}
+$("#bpm").onchange = event => setTempo(event.target.valueAsNumber);
+$("#bpm").onkeydown = event => {
+  if (event.key === "Enter") event.target.blur();
+};
+$("#faster").onclick = () => setTempo(pattern.bpm + 1);
+$("#slower").onclick = () => setTempo(pattern.bpm - 1);
+
+// Send hit times to the audio clock in advance. Use animation frames only for paint.
+let context, kit, timer, animation, nextTime, nextStep;
+let playing = false;
+let queue = [];
+async function wakeAudio() {
+  context ??= new AudioContext();
+  if (context.state !== "running") await context.resume();
+  if (!kit) {
+    kit = new HexonxonxKit(context);
+    kit.setDrive(drive);
+    kit.setVolume(volume);
+  }
+}
+function schedule() {
+  const now = context.currentTime;
+  if (nextTime < now - 0.1) nextTime = now + 0.01;
+  while (nextTime < now + 0.09) {
+    pattern.rows.forEach((row, i) => {
+      if (row[nextStep] && !muted[i]) kit.hit(i, nextTime);
+    });
+    const duration = stepSeconds(nextStep, pattern.bpm, pattern.swing);
+    queue.push({ step: nextStep, time: nextTime, duration });
+    nextTime += duration;
+    nextStep = (nextStep + 1) % 16;
+  }
+}
+function animate() {
+  const now = context.currentTime;
+  while (queue.length > 1 && queue[1].time <= now) queue.shift();
+  if (queue.length && now >= queue[0].time) {
+    const { time, step, duration } = queue[0];
+    highlight(step);
+    const barTime = Math.floor(step / 2) / 8 + (step % 2 ? (1 + pattern.swing / 100) / 16 : 0);
+    paint(barTime + Math.min(now - time, duration) * pattern.bpm / 240);
+  }
+  animation = requestAnimationFrame(animate);
+}
+function stopTransport() {
+  playing = false;
+  clearInterval(timer);
+  cancelAnimationFrame(animation);
+  queue = [];
+  kit?.dispose();
+  kit = null;
+  highlight(-1);
+  paint();
+  $("#play").setAttribute("aria-label", "Play");
+  $("#play span").textContent = "Play";
+  $("#play path").setAttribute("d", "M6 3 21 12 6 21z");
+  $("#mode").textContent = "Ready";
+}
+async function playOrStop() {
+  if (playing) return stopTransport();
+  try {
+    await wakeAudio();
+    if (playing) return;
+    playing = true;
+    nextStep = 0;
+    nextTime = context.currentTime + 0.04;
+    schedule();
+    timer = setInterval(schedule, 25);
+    animate();
+    $("#play").setAttribute("aria-label", "Stop");
+    $("#play span").textContent = "Stop";
+    $("#play path").setAttribute("d", "M5 5H19V19H5Z");
+    $("#mode").textContent = "Playing";
+  } catch {
+    stopTransport();
+    message("Audio unavailable. Try opening Hexonxonx directly in a modern browser.");
+  }
+}
+$("#play").onclick = playOrStop;
+window.addEventListener("pagehide", stopTransport);
+
+// The trace is the same one-bar render used for the WAV download.
+const scope = $("#scope");
+const pen = scope.getContext("2d");
+let peaks = [], renderTimer, revision = 0;
+function updateWave() {
+  const version = ++revision;
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(async () => {
+    try {
+      const buffer = await renderBar(pattern, muted, drive, volume);
+      if (version !== revision) return;
+      const data = buffer.getChannelData(0);
+      const columns = Math.max(1, Math.round(scope.clientWidth / 2));
+      peaks = Array.from({ length: columns }, (_, n) => {
+        let peak = 0;
+        for (let j = Math.floor(n * data.length / columns); j < (n + 1) * data.length / columns; j++) {
+          peak = Math.max(peak, Math.abs(data[j]));
+        }
+        return peak;
+      });
+      paint();
+    } catch {
+      $("#mode").textContent = "No preview";
+    }
+  }, 90);
+}
+function paint(progress = -1) {
+  const w = scope.clientWidth, h = scope.clientHeight;
+  const center = Math.floor(h / 2 + 12);
+  pen.clearRect(0, 0, w, h);
+  peaks.forEach((peak, n) => {
+    const height = Math.max(.6, (h - 32) * .5 * Math.sqrt(peak));
+    pen.fillStyle = n / peaks.length < progress ? "#ffb680" : "#ff7037";
+    pen.fillRect(n * w / peaks.length, center - height, 1.5, 2 * height);
+  });
+  if (progress >= 0) {
+    pen.fillStyle = "#ffdfb9";
+    pen.fillRect(progress * w, 26, 1.5, h - 32);
+  }
+}
+new ResizeObserver(() => {
+  const ratio = window.devicePixelRatio || 1;
+  scope.width = scope.clientWidth * ratio;
+  scope.height = scope.clientHeight * ratio;
+  pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+  updateWave();
+}).observe(scope);
+
+let messageTimer;
+function message(text) {
+  $("#status").textContent = text;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => $("#status").textContent = "", 5000);
+}
+$("#export").onclick = async () => {
+  const name = presets[pattern.index].name.toLowerCase().replaceAll(" ", "-");
+  const filename = `hexonxonx-${name}-${pattern.bpm}bpm.wav`;
+  $("#export").disabled = true;
+  try {
+    const wave = encodeWave(await renderBar(pattern, muted, drive, volume));
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(wave);
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    message(`Created ${filename}`);
+  } catch {
+    message("Could not render WAV in this browser.");
+  } finally {
+    $("#export").disabled = false;
+  }
+};
+
+// Each dial is a native range control for keyboard users plus a vertical drag.
+function knob(label, max, get, set) {
+  const control = document.createElement("label");
+  control.className = "knob";
+  control.innerHTML = `
+    <span class="tag">${label}</span>
+    <span class="dial">
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" pathLength="100" stroke-dasharray="75 100"/>
+        <circle class="arc" cx="40" cy="40" r="36" pathLength="100"/>
+      </svg>
+      <span class="pointer"></span>
+      <input aria-label="${label}" type="range" min="0" max="${max}">
+    </span>
+    <span class="knob-value"></span>`;
+  $("#knobs").append(control);
+  const input = control.querySelector("input");
+  let origin, initial, changed;
+  input.onpointerdown = event => {
+    event.preventDefault();
+    input.focus({ preventScroll: true });
+    input.setPointerCapture(event.pointerId);
+    origin = event.clientY;
+    initial = get();
+    changed = false;
+  };
+  input.onpointermove = event => {
+    if (!input.hasPointerCapture(event.pointerId)) return;
+    const next = clamp(initial + Math.round((origin - event.clientY) * max / 130), 0, max);
+    if (next === get()) return;
+    if (!changed) remember();
+    changed = true;
+    set(next);
+    refresh();
+  };
+  input.oninput = () => {
+    if (input.valueAsNumber === get()) return;
+    remember();
+    set(input.valueAsNumber);
+    refresh();
+  };
+  return () => {
+    const fraction = get() / max;
+    input.value = get();
+    input.setAttribute("aria-valuetext", get() + "%");
+    control.querySelector(".pointer").style.transform = `rotate(${270 * fraction - 135}deg)`;
+    control.querySelector(".arc").setAttribute("stroke-dasharray", `${75 * fraction} 100`);
+    control.querySelector(".knob-value").textContent = get() + "%";
+  };
+}
+const knobs = [
+  knob("Swing", 40, () => pattern.swing, n => pattern.swing = n),
+  knob("Drive", 100, () => drive, n => drive = n),
+  knob("Level", 100, () => volume, n => volume = n)
+];
+
+// Build the grid once, then only change its state so keyboard focus is stable.
+function makeSteps(lane, makeCell) {
+  return Array.from({ length: 16 }, (_, step) => {
+    if (step % 4 === 0) {
+      const beat = document.createElement("div");
+      beat.className = "beat";
+      lane.append(beat);
+    }
+    const cell = makeCell(step);
+    lane.lastElementChild.append(cell);
+    return cell;
+  });
+}
+function toggleMute(track) {
+  remember();
+  muted[track] = !muted[track];
+  refresh();
+}
+function rotateTrack(track, rotate) {
+  remember();
+  pattern.rows[track] = rotate(pattern.rows[track]);
+  refresh();
+}
+const ruler = makeSteps($("#ruler"), step => {
+  const label = document.createElement("span");
+  label.textContent = twoDigits(step + 1);
+  return label;
+});
+const lanes = voices.map((name, track) => {
+  const lane = document.createElement("div");
+  lane.className = "lane";
+  lane.innerHTML = `<div class="voice">
+    <button class="trigger" aria-label="Audition ${name}" title="Audition ${name}">
+      <svg aria-hidden="true"><use href="#${name.toLowerCase()}"/></svg>${name}
+    </button>
+    <button class="rotate rotate-left" aria-label="Rotate ${name} left one step"
+            title="Rotate ${name} left one step">−1</button>
+    <button class="rotate rotate-right" aria-label="Rotate ${name} right one step"
+            title="Rotate ${name} right one step">+1</button>
+    <button class="mute" aria-label="Mute ${name}" title="Mute ${name} (${track + 1})">
+      <svg class="icon" aria-hidden="true"><use href="#speaker"/></svg>
+    </button></div>`;
+  $("#tracks").append(lane);
+  lane.querySelector(".rotate-left").onclick = () => rotateTrack(track, rotateLeft);
+  lane.querySelector(".rotate-right").onclick = () => rotateTrack(track, rotateRight);
+  lane.querySelector(".mute").onclick = () => toggleMute(track);
+  lane.querySelector(".trigger").onclick = async () => {
+    try {
+      await wakeAudio();
+      kit.hit(track, context.currentTime);
+    } catch { message("This browser could not start audio."); }
+  };
+  const pads = makeSteps(lane, step => {
+    const pad = document.createElement("button");
+    pad.className = "pad";
+    pad.setAttribute("aria-label", name + " step " + (step + 1));
+    pad.onclick = () => {
+      remember();
+      pattern.rows[track] = toggleStep(pattern.rows[track], step);
+      refresh();
+    };
+    pad.onkeydown = event => {
+      const arrows = { ArrowLeft: [0,-1], ArrowRight: [0,1], ArrowUp: [-1,0], ArrowDown: [1,0] };
+      const delta = arrows[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      lanes[(track + delta[0] + 4) % 4].pads[(step + delta[1] + 16) % 16].focus();
+    };
+    return pad;
+  });
+  return { lane, pads };
+});
+function refresh() {
+  $("#preset").value = pattern.index;
+  $("#bpm").value = pattern.bpm;
+  knobs.forEach(draw => draw());
+  kit?.setDrive(drive);
+  kit?.setVolume(volume);
+  lanes.forEach(({ lane, pads }, track) => {
+    lane.classList.toggle("muted", muted[track]);
+    lane.querySelector(".mute").setAttribute("aria-pressed", muted[track]);
+    lane.querySelector(".mute use").setAttribute("href", muted[track] ? "#silent" : "#speaker");
+    pads.forEach((pad, step) => {
+      const hit = pattern.rows[track][step];
+      pad.classList.toggle("on", hit);
+      pad.setAttribute("aria-pressed", hit);
+    });
+  });
+  updateWave();
+}
+let lastStep = -1;
+function highlight(step) {
+  if (step === lastStep) return;
+  lastStep = step;
+  $("#position").textContent = twoDigits(Math.max(0, step) + 1) + " / 16";
+  ruler.forEach((label, i) => label.classList.toggle("now", step === i));
+  lanes.forEach(({ pads }) => pads.forEach((pad, i) => pad.classList.toggle("now", step === i)));
+}
+document.addEventListener("keydown", event => {
+  if ($("dialog").open || event.repeat || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.target.matches("select,input")) return;
+  if (event.code === "KeyP" || (event.code === "Space" && !event.target.matches("button"))) {
+    event.preventDefault();
+    playOrStop();
+  }
+  if (/^[1-4]$/.test(event.key)) toggleMute(Number(event.key) - 1);
+});
+refresh();
+</script>
+</body>
+</html>
