@@ -1144,62 +1144,67 @@ window.addEventListener("load", () => {
          + (field[(k+251)&65535] * (1-s) + field[(k+252)&65535] * s) * t;
   }
 
-  // Glossy depressions. The center absorbs light, with a broken reflection
-  // on one wall of the hollow. Only a few ridges of oil catch the light.
+  // Finger polish spreads along the key as it is played. A broad satin
+  // patch can carry a much narrower, off-center oil streak.
   const stamp = document.createElement("canvas");
   const paint = stamp.getContext("2d");
   function polish(key, amount, size) {
     stamp.width = stamp.height = size;
     const img = paint.createImageData(size, size);
-    const ox = .5 + scatter()*.088, oy = .56 + scatter()*.08;
-    const twist = scatter()*.46, shift = random()*70;
-    const breadth = .24 + amount*.17, height = .255 + random()*.13;
+    const ox = .49 + scatter()*.135, oy = .55 + scatter()*.125;
+    const twist = scatter()*.88, shift = random()*70;
+    const breadth = .29 + amount*.17, height = .30 + random()*.16;
+    const sweep = .05 + random()*.48, slope = .05 + random()*.57;
+    const hard = random(), trace = random()**2;
+    const sheen = amount*(.64 + random()*.36);
+    const drag = random()*.7-.35;
     for (let y = 0, i = 0; y < size; y++) {
       for (let x = 0; x < size; x++, i += 4) {
         const u = (x/size-ox)/breadth, v = (y/size-oy)/height;
         const a = u + twist*v, b = v - twist*u;
-        const irregular = noise(a*2+shift,b*2)*.17 + noise(a*6,b*5+shift)*.06;
-        const r = Math.sqrt(a*a + b*b) + irregular;
+        const irregular = noise(a*2+shift,b*2)*.24 + noise(a*6,b*5+shift)*.07;
+        const r = Math.hypot(a,b) + irregular;
         if (r > 1.42) continue;
         const patch = unit((1.23 - r)*2.3);
         const grain = noise(u*21,v*19+shift);
-        const arch = Math.hypot(a-.18,b-.55)*39 + 2*Math.sin(3*a+b+shift);
-        const ridges = Math.sin(arch) * bell(r-.48) * unit(.55+grain*2);
-        const reflection = b-.40 + .47*a*a + .26*a + irregular;
-        const light = (.57*bell(reflection*3.6) + .23*bell((reflection-.15)*9)) * bell(a*1.25);
-        const value = amount * patch * (light - .34*bell((b+.36)*1.4) - .075 +
-          ridges*.16 + .07*grain + .09*noise(a*3+shift,b*4));
+        const arch = Math.hypot(a+drag,b-.8)*53 + 3*Math.sin(2*a+b+shift);
+        const ridges = Math.sin(arch)*trace*bell((r-.68)*3)*unit(.45+grain);
+        const bank = v + u*slope - sweep + .17*a*a + irregular*.6;
+        const light = (.34*bell(bank*2.4) + (.17+.22*hard)*bell(bank*(5+5*hard))) *
+          bell((a+drag)*1.16) * unit(.86+noise(u*2+shift,v*4));
+        const oil = .10 + .17*bell((b+.3)*1.1) + noise(u*3+shift,v*3)*.12;
+        const value = sheen * patch * (light - oil + ridges*.19 + .072*grain);
         const bright = value > 0;
         img.data[i] = bright ? 255 : 14;
-        img.data[i+1] = bright ? 245 : 13;
-        img.data[i+2] = bright ? 220 : 17;
+        img.data[i+1] = bright ? 249 : 13;
+        img.data[i+2] = bright ? 240 : 17;
         img.data[i+3] = Math.abs(value) * 255;
       }
     }
     paint.putImageData(img,0,0);
     key.style.setProperty("--polish", 'url("' + stamp.toDataURL() + '")');
-    key.style.setProperty("--dish", (amount*.28).toFixed(2));
+    key.style.setProperty("--dish", (amount*.18).toFixed(2));
     key.style.setProperty("--touch", (ox*100).toFixed(1)+"% "+(oy*100).toFixed(1)+"%");
   }
   worn.forEach(key => polish(key, Number(key.dataset.wear), 84));
-  polish(document.getElementById("play"), .74, 144);
+  polish(document.getElementById("play"), .70, 144);
 
   // An etched interference pattern. These are individual continuous lines
   // engraved in the nameplate, separate from the live waveform below.
   const etching = document.getElementById("etching");
   const pen = etching.getContext("2d");
   pen.scale(3,3);
-  for (let n = 0; n < 31; n++) {
-    const z = n/30;
+  for (let n = 0; n <= 16; n++) {
+    const z = n/16;
     pen.beginPath();
     for (let x = 0; x <= 240; x++) {
       const t = x/240, p = (t-.54)*8.5;
-      const y = 30 + 15*(z-.5) + Math.sin(Math.PI*t) *
+      const y = 30 + 21*(z-.5) + Math.sin(Math.PI*t) *
         (13*Math.sin(2.6*p-3*z) + 9*Math.sin(4.1*p-4*z+.4))*bell(p*.38);
       pen.lineTo(x,y);
     }
-    pen.strokeStyle = n === 24 ? "#ed4816" : "#181d20";
-    pen.lineWidth = n === 24 ? 1.45 : .54;
+    pen.strokeStyle = n === 13 ? "#ed4816" : "#181d20";
+    pen.lineWidth = n === 13 ? 1.65 : .58;
     pen.stroke();
   }
 
@@ -1208,7 +1213,7 @@ window.addEventListener("load", () => {
   function brushing(w,h) {
     for (let i = 0; i < w*h/58; i++) {
       ctx.fillStyle = random() < .5 ? "#070e14" : "#f2f6f9";
-      ctx.globalAlpha = .014 + .056*random();
+      ctx.globalAlpha = .011 + .042*random();
       ctx.fillRect(random()*(w+105)-105,random()*h,12+random()*160,.32+random()*.53);
     }
     ctx.globalAlpha = 1;
@@ -1275,20 +1280,21 @@ window.addEventListener("load", () => {
     };
     for (let j = 0; j <= drag; j++) {
       ctx.save();
-      const spread = j ? scatter()*8 : 0;
+      const spread = j ? scatter()*10 : 0;
       const width = j ? gauge*(.12+random()*.61) : gauge;
       const alpha = j ? strength*(.12+random()*.57) : strength;
       if (j) {
         ctx.translate(scatter()*length*.24,spread);
-        ctx.scale(.25+random()*.88,1);
-        ctx.rotate(scatter()*.046);
+        ctx.scale(.14+random()*.87,1);
+        ctx.rotate(scatter()*.062);
       }
       stroke(0,width*1.75,"#020508",alpha*.83);
       stroke(Math.max(.65,width*.82),width,"#fbf7ed",alpha);
-      for (let k = 0; k < 15; k++) {
+      for (let k = 0; k < 26; k++) {
         const t = random();
         ctx.globalAlpha = alpha*random();
-        ctx.fillRect(length*(t*.84+.16*t*t),2*t*(1-t)*bend+width*scatter(),random()*4,random()*width*1.3);
+        ctx.fillStyle = random() < .45 ? "#16181a" : "#d7d9d7";
+        ctx.fillRect(length*(t*.84+.16*t*t),2*t*(1-t)*bend+width*scatter()*1.6,random()*4,random()*width*1.3);
       }
       ctx.restore();
     }
@@ -1330,14 +1336,15 @@ window.addEventListener("load", () => {
     scar(w*.86,1,-122*k,39,-8,1.45,.91,8);
     scar(w*.85,1,-24*k,29,3,1.1,.67,1);
     scar(w-4,22,-59*k,61,-4,1.6,.94,4);
-    scar(1,top+25,85*k,-44,12,1.7,.88,7);
-    scar(w*.31,split+11,156*k,-26,13,.98,.68,5);
+    scar(1,top+25,85*k,-44,4,1.5,.88,11);
+    scar(w*.31,split+11,156*k,-26,10,.93,.65,6);
     scar(w*.72,foot-13,119*k,15,6,.78,.62,1);
     if (!compact) {
-      scar(w*.27,top-6,134,-65,10,1.35,.87,3);
-      scar(w*.38,foot+13,-88,46,-25,1.1,.94,8);
-      scar(11,split+52,76,-65,20,.9,.71,2);
-      scar(w-39,split-70,32,136,-21,.8,.63,2);
+      scar(w*.27,top-6,134,-65,4,1.25,.77,6);
+      scar(w*.38,foot+13,-88,46,-11,1.1,.87,12);
+      scar(w*.43,foot+16,-124,21,-8,1.8,.84,5);
+      scar(11,split+52,76,-65,20,.9,.61,2);
+      scar(w-39,split-70,32,136,-12,.8,.68,3);
     }
   }
   finish();
